@@ -13,16 +13,11 @@ export const useGatherOffsets = (containerRef, cardRefs, count) => {
       const container = containerRef.current
       if (!container) return
 
-      const containerRect = container.getBoundingClientRect()
-      const centerX = containerRect.left + containerRect.width / 2
-      const centerY = containerRect.top + containerRect.height / 2
-
-      const next = cardRefs.current.map((el) => {
+      const next = cardRefs.current.slice(0, count).map((el) => {
         if (!el) return { dx: 0, dy: 0 }
-        const r = el.getBoundingClientRect()
         return {
-          dx: centerX - (r.left + r.width / 2),
-          dy: centerY - (r.top + r.height / 2),
+          dx: container.clientWidth / 2 - (el.offsetLeft - container.offsetLeft + el.offsetWidth / 2),
+          dy: container.clientHeight / 2 - (el.offsetTop - container.offsetTop + el.offsetHeight / 2),
         }
       })
       setOffsets(next)
