@@ -5,6 +5,7 @@ import Reveal, { BlurIn } from "./Reveal"
 import { createPortal } from "react-dom"
 import { ArrowUpRight, Github, X, Brain, Code2, Briefcase, Search } from "lucide-react"
 import kavachaiLogo from "../assets/KavachAI.svg"
+import ProjectStackGrid from "./ProjectStackGrid"
 
 const projectsData = [
   {
@@ -141,75 +142,16 @@ const Projects = () => {
         </Reveal>
         <BlurIn className="text-muted-foreground text-sm mb-12 md:mb-16">Click a project to see details &amp; open the repository.</BlurIn>
 
-        {/* Index rows */}
+        {/* Stack-to-grid cards */}
         <div onMouseMove={handleMouseMove}>
-          {projectsData.map((project, i) => {
-            const Icon = iconMap[project.icon]
-            const isHovered = hovered === i
-            const dimmed = hovered !== null && !isHovered
-            return (
-              <motion.button
-                key={project.title}
-                type="button"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
-                onMouseEnter={() => setHovered(i)}
-                onMouseLeave={() => setHovered(null)}
-                onClick={() => openModal(project)}
-                className="group relative block w-full text-left border-t border-border last:border-b"
-              >
-                {/* sweep fill on hover */}
-                <span className="absolute inset-0 -z-0 origin-left scale-x-0 bg-primary/[0.04] transition-transform duration-500 ease-out group-hover:scale-x-100" />
-
-                <div
-                  className={`relative z-10 grid grid-cols-[auto_1fr_auto] items-center gap-5 md:gap-8 py-7 md:py-9 transition-all duration-500 ${
-                    dimmed ? "opacity-40" : "opacity-100"
-                  }`}
-                >
-                  {/* index + mobile icon */}
-                  <div className="flex items-center gap-4">
-                    <span className={`font-display text-sm tabular-nums transition-colors duration-300 ${isHovered ? "text-primary" : "text-muted-foreground/50"}`}>
-                      0{i + 1}
-                    </span>
-                    <span className="md:hidden w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
-                      {project.logo
-                        ? <img src={project.logo} alt={`${project.title} logo`} className="w-6 h-6 object-contain" />
-                        : <Icon className="w-4 h-4 text-primary" />}
-                    </span>
-                  </div>
-
-                  {/* title block */}
-                  <div className="min-w-0 md:flex md:items-baseline md:gap-4 md:transition-transform md:duration-500 md:group-hover:translate-x-3">
-                    <h3 className={`font-display font-bold text-2xl md:text-4xl tracking-tight transition-colors duration-300 ${isHovered ? "text-primary" : "text-foreground"}`}>
-                      {project.title}
-                    </h3>
-                    <p className="text-muted-foreground text-sm md:text-base mt-1 md:mt-0">{project.subtitle}</p>
-                  </div>
-
-                  {/* meta */}
-                  <div className="flex items-center gap-4 md:gap-6 shrink-0">
-                    <span className="hidden sm:block text-sm text-muted-foreground tabular-nums">{project.year}</span>
-                    <ArrowUpRight
-                      className={`w-6 h-6 md:w-7 md:h-7 transition-all duration-300 ${
-                        isHovered ? "text-primary translate-x-1 -translate-y-1" : "text-muted-foreground"
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                {/* tags row */}
-                <div className="relative z-10 flex flex-wrap gap-2 pb-7 md:pb-8 md:pl-[3.25rem]">
-                  {project.tags.map((tag) => (
-                    <span key={tag} className="text-xs px-3 py-1 rounded-full bg-secondary text-secondary-foreground">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </motion.button>
-            )
-          })}
+          <ProjectStackGrid
+            projects={projectsData.map((project) => ({
+              ...project,
+              Icon: iconMap[project.icon],
+            }))}
+            onCardHover={setHovered}
+            onCardClick={openModal}
+          />
         </div>
       </div>
 
