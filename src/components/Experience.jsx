@@ -54,7 +54,7 @@ const StoreBadge = ({ href, kind }) => {
 
 const experienceData = [
   {
-    role: 'AI Software Developer',
+    role: 'Software Engineer',
     company: 'CareCaller',
     project: 'AI Voice Companion',
     period: 'Jun 2026 — Present',
@@ -73,7 +73,7 @@ const experienceData = [
     },
   },
   {
-    role: 'Full Stack Developer',
+    role: 'Software Engineer',
     company: 'Alhat Holdings',
     project: 'Reclaim — Shopping Platform',
     period: 'Jan 2025 — Jun 2026',
