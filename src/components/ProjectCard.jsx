@@ -2,7 +2,7 @@ import { forwardRef } from "react"
 import { motion } from "framer-motion"
 
 const ProjectCard = forwardRef(function ProjectCard(
-  { project, style, className = "", onMouseEnter, onMouseLeave, onClick },
+  { project, style, className = "", tabIndex, onMouseEnter, onMouseLeave, onClick },
   ref
 ) {
   const { title, subtitle, tags, Icon, logo } = project
@@ -12,10 +12,11 @@ const ProjectCard = forwardRef(function ProjectCard(
       ref={ref}
       type="button"
       style={style}
+      tabIndex={tabIndex}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onClick={onClick}
-      className={`group text-left rounded-2xl bg-[#0c0c0c] border border-white/10 p-6 md:p-7 flex flex-col gap-4 hover:border-white/25 transition-colors duration-300 ${className}`}
+      className={`group text-left rounded-2xl bg-[#0c0c0c] border border-white/10 p-6 md:p-7 flex flex-col gap-4 hover:border-white/25 transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:outline-none ${className}`}
     >
       <div className="w-14 h-14 rounded-xl bg-primary/15 flex items-center justify-center shrink-0 overflow-hidden">
         {logo
