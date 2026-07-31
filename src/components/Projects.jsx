@@ -116,7 +116,6 @@ const Projects = () => {
     document.body.style.overflow = ''
   }
 
-  const HoverIcon = hovered !== null ? iconMap[projectsData[hovered].icon] : null
   const SelectedIcon = selected ? iconMap[selected.icon] : null
 
   return (
@@ -214,7 +213,7 @@ const Projects = () => {
         </div>
       </div>
 
-      {/* Cursor-following preview (desktop) */}
+      {/* Cursor-following "View Project" pill (desktop) */}
       <AnimatePresence>
         {hovered !== null && !selected && (
           <motion.div
@@ -225,16 +224,9 @@ const Projects = () => {
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: 0.25 }}
           >
-            <div className="-translate-x-1/2 -translate-y-1/2 w-44 h-44 rounded-2xl bg-gradient-to-br from-primary to-amber-400 flex flex-col items-center justify-center gap-3 shadow-2xl shadow-primary/30">
-              {projectsData[hovered].logo
-                ? <img src={projectsData[hovered].logo} alt="" className="w-12 h-12 object-contain rounded-xl bg-white/90 p-1.5" />
-                : HoverIcon && <HoverIcon className="w-10 h-10 text-primary-foreground" />}
-              <span className="font-display font-bold text-primary-foreground text-sm tracking-wide">
-                {projectsData[hovered].title}
-              </span>
-              <span className="text-primary-foreground/70 text-[11px] font-display uppercase tracking-[0.2em]">
-                View Details
-              </span>
+            <div className="-translate-x-1/2 -translate-y-1/2 flex items-center gap-2 pl-4 pr-3 py-2.5 rounded-full bg-foreground text-background font-display font-medium text-sm tracking-wide shadow-2xl shadow-black/20 whitespace-nowrap">
+              View Project
+              <ArrowUpRight className="w-4 h-4" />
             </div>
           </motion.div>
         )}

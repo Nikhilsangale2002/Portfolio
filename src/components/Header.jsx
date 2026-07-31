@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion"
 import { useState, useEffect } from "react"
+import { useNameScrollHandoff } from "../hooks/useNameScrollHandoff"
 
 const menuLinks = ["About", "Projects", "Experience", "Contact"]
 
@@ -7,6 +8,7 @@ const menuLinks = ["About", "Projects", "Experience", "Contact"]
 // mix-blend-difference keeps them white on the black hero and ink on light sections.
 const Header = () => {
   const [open, setOpen] = useState(false)
+  const { headerOpacity, headerY } = useNameScrollHandoff()
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : ""
@@ -26,9 +28,13 @@ const Header = () => {
             /About Me
           </a>
 
-          <a href="#home" className="md:absolute md:left-1/2 md:-translate-x-1/2 font-semibold tracking-[0.25em] opacity-90 hover:opacity-100 transition-opacity duration-300">
+          <motion.a
+            href="#home"
+            style={{ opacity: headerOpacity, y: headerY }}
+            className="md:absolute md:left-1/2 md:-translate-x-1/2 font-semibold tracking-[0.25em] hover:opacity-100 transition-opacity duration-300"
+          >
             Nikhil Sangale
-          </a>
+          </motion.a>
 
           <div className="hidden md:flex items-center gap-8">
             <a href="#projects" className="opacity-80 hover:opacity-100 transition-opacity duration-300">/All Projects</a>

@@ -4,6 +4,7 @@ import { ArrowDown, Download, ArrowUpRight } from "lucide-react"
 import { usePostHog } from "posthog-js/react"
 import Reveal from "./Reveal"
 import resumePdf from "../assets/Nikhil_Sangale_9075910683.pdf"
+import { useNameScrollHandoff } from "../hooks/useNameScrollHandoff"
 
 const AuroraBackground = lazy(() => import("./AuroraBackground"))
 
@@ -28,6 +29,7 @@ const Hero = () => {
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0])
   const marqueeX = useTransform(scrollYProgress, [0, 1], [0, -120])
   const nameScale = useTransform(scrollYProgress, [0, 1], [1, 0.94])
+  const { heroOpacity, heroY } = useNameScrollHandoff()
 
   return (
     <section ref={ref} id="home" className="relative min-h-screen flex flex-col overflow-hidden bg-[#050505] text-white">
@@ -60,14 +62,19 @@ const Hero = () => {
       >
         {/* Giant edge-to-edge wordmark */}
         <motion.h1
-          style={{ scale: nameScale }}
+          style={{ scale: nameScale, opacity: heroOpacity, y: heroY }}
           className="origin-center px-2 md:px-4 font-display font-bold uppercase leading-[0.9] tracking-[-0.03em] text-center text-[clamp(3.5rem,12.5vw,12rem)]"
         >
           <Reveal delay={0.25}>
-            <span className="block">Nikhil</span>
+            <span className="block">
+              Ni<span className="inline-block rotate-180">k</span>hil
+            </span>
           </Reveal>
           <Reveal delay={0.4}>
-            <span className="block">Sangale</span>
+            <span className="block">
+              S<span className="inline-block rotate-180">a</span>ng
+              <span className="inline-block rotate-180">a</span>le
+            </span>
           </Reveal>
         </motion.h1>
 
@@ -79,7 +86,7 @@ const Hero = () => {
           className="mt-10 md:mt-14 text-center"
         >
           <p className="font-body italic font-light text-xl md:text-3xl text-white/85">
-            Full-Stack Developer
+            Software Engineer, Full-Stack Developer
           </p>
           <p className="font-body italic font-light text-xl md:text-3xl text-[#ff9a3c] mt-1">
             &amp; AI/GenAI Engineer
