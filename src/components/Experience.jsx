@@ -2,7 +2,13 @@ import { motion, AnimatePresence } from "framer-motion"
 import { useState } from "react"
 import Reveal from "./Reveal"
 import reclaimIcon from "../assets/reclaim/reclaim-icon.jpg"
-import carecallerIcon from "../assets/app_icon_carecaller.svg"
+import carecallerIcon from "../assets/carecaller/icon.png"
+import carecallerPhone1 from "../assets/carecaller/phone-1.jpg"
+import carecallerPhone2 from "../assets/carecaller/phone-2.jpg"
+import carecallerPhone3 from "../assets/carecaller/phone-3.jpg"
+import carecallerPhone4 from "../assets/carecaller/phone-4.jpg"
+import carecallerPhone5 from "../assets/carecaller/phone-5.jpg"
+import carecallerPhone6 from "../assets/carecaller/phone-6.jpg"
 import reclaimPhone1 from "../assets/reclaim/phone-1.png"
 import reclaimPhone2 from "../assets/reclaim/phone-2.png"
 import reclaimPhone3 from "../assets/reclaim/phone-3.png"
@@ -28,10 +34,18 @@ const ChromeIcon = (props) => (
   </svg>
 )
 
+const GlobeIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z" />
+  </svg>
+)
+
 const badgeCopy = {
   apple: { hint: "Download on the", label: "App Store", Icon: AppleIcon },
   play: { hint: "Get it on", label: "Google Play", Icon: PlayIcon },
   chrome: { hint: "Available in the", label: "Chrome Web Store", Icon: ChromeIcon },
+  web: { hint: "Visit the", label: "Website", Icon: GlobeIcon },
 }
 
 const StoreBadge = ({ href, kind }) => {
@@ -70,6 +84,9 @@ const experienceData = [
     technologies: ['Go (Fiber)', 'FastAPI', 'Gemini Live', 'Vertex AI', 'Flutter', 'AWS EC2','AWS SES', 'AWS S3', 'Postgres', 'Cloudflare', 'Nginx','CICD', 'Git Actions', 'Docker', 'Redis', 'Prometheus', 'Grafana', 'Sentry', 'Razorpay', 'Apple IAP'],
     app: {
       icon: carecallerIcon,
+      screens: [carecallerPhone1, carecallerPhone2, carecallerPhone3, carecallerPhone4, carecallerPhone5, carecallerPhone6],
+      appStore: 'https://apps.apple.com/in/app/carecaller/id6784682705',
+      website: 'https://carecaller.in/',
     },
   },
   {
@@ -210,11 +227,12 @@ const Experience = () => {
 
                 <p className="text-foreground/90 leading-relaxed mb-7">{exp.description}</p>
 
-                {exp.app?.appStore && (
+                {(exp.app?.appStore || exp.app?.website) && (
                   <div className="flex flex-wrap items-center gap-3 mb-7 no-print">
-                    <StoreBadge href={exp.app.appStore} kind="apple" />
-                    <StoreBadge href={exp.app.playStore} kind="play" />
+                    {exp.app.appStore && <StoreBadge href={exp.app.appStore} kind="apple" />}
+                    {exp.app.playStore && <StoreBadge href={exp.app.playStore} kind="play" />}
                     {exp.app.chromeStore && <StoreBadge href={exp.app.chromeStore} kind="chrome" />}
+                    {exp.app.website && <StoreBadge href={exp.app.website} kind="web" />}
                   </div>
                 )}
                 {exp.app?.screens && (
