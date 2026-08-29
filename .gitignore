@@ -29,3 +29,7 @@ dist-ssr
 *.sw?
 # Added by code-review-graph
 .code-review-graph/
+
+# Local backup/machine-specific tool config (not for the shared repo)
+*.bak
+.kiro/settings/mcp.json

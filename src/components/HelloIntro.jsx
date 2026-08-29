@@ -50,7 +50,7 @@ const HelloIntro = ({ onReveal, onDone }) => {
       className="fixed inset-0 z-[100] bg-black flex items-center justify-center"
     >
       {index === 0 ? (
-        <svg className="hello-svg" viewBox="0 0 360 160" width="min(70vw, 360px)" aria-label="hello">
+        <svg className="hello-svg" viewBox="0 0 420 160" width="min(75vw, 420px)" aria-label="hello">
           <text x="50%" y="62%" textAnchor="middle" dominantBaseline="middle">
             hello
           </text>
@@ -63,7 +63,7 @@ const HelloIntro = ({ onReveal, onDone }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -14 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="font-hand text-[#f5f5f7] text-6xl md:text-7xl select-none"
+            className="font-display font-extrabold uppercase tracking-[-0.02em] text-[#f5f5f7] text-6xl md:text-7xl select-none"
           >
             {greetings[index]}
           </motion.p>

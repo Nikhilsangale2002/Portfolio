@@ -15,8 +15,8 @@ const skills = [
   "MySQL", "Redis", "MongoDB", "TypeScript", "Tailwind", "CI/CD", "RabbitMQ",
 ]
 
-// Black hero in the Charn style: giant edge-to-edge wordmark, molten orange
-// aurora rising from the bottom, tiny mono meta labels.
+// Black hero: giant edge-to-edge wordmark, molten red aurora rising from the
+// bottom, tiny mono meta labels.
 const Hero = () => {
   const ref = useRef(null)
   const posthog = usePostHog()
@@ -32,8 +32,12 @@ const Hero = () => {
   const { heroOpacity, heroY } = useNameScrollHandoff()
 
   return (
-    <section ref={ref} id="home" className="relative min-h-screen flex flex-col overflow-hidden bg-[#050505] text-white">
-      {/* Molten orange silk */}
+    <section
+      ref={ref}
+      id="home"
+      className="relative min-h-screen flex flex-col overflow-hidden text-white bg-[radial-gradient(ellipse_at_bottom,_#3d0000_0%,_#170202_45%,_#050505_80%)]"
+    >
+      {/* Molten red silk */}
       <Suspense fallback={null}>
         <AuroraBackground />
       </Suspense>
@@ -43,12 +47,12 @@ const Hero = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1, delay: 0.2 }}
-        className="relative z-10 flex items-center justify-between px-6 md:px-10 pt-24 md:pt-28 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-white/50"
+        className="relative z-10 flex items-center justify-between px-6 md:px-10 pt-24 md:pt-28 font-mono text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/50"
       >
         <span className="flex items-center gap-2.5">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-[#ff7a00] opacity-60 animate-ping" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ff7a00]" />
+            <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 animate-ping" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
           </span>
           Available for work
         </span>
@@ -63,7 +67,7 @@ const Hero = () => {
         {/* Giant edge-to-edge wordmark */}
         <motion.h1
           style={{ scale: nameScale, opacity: heroOpacity, y: heroY }}
-          className="origin-center px-2 md:px-4 font-display font-bold uppercase leading-[0.9] tracking-[-0.03em] text-center text-[clamp(3.5rem,12.5vw,12rem)]"
+          className="origin-center px-2 md:px-4 font-display font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-center text-[clamp(3.5rem,12.5vw,12rem)]"
         >
           <Reveal delay={0.25}>
             <span className="block">
@@ -78,17 +82,17 @@ const Hero = () => {
           </Reveal>
         </motion.h1>
 
-        {/* Role: italic + light, like the reference */}
+        {/* Role line */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.85, duration: 0.8, ease }}
           className="mt-10 md:mt-14 text-center"
         >
-          <p className="font-body italic font-light text-xl md:text-3xl text-white/85">
+          <p className="font-body font-semibold text-xl md:text-3xl text-white/85">
             Software Engineer, Full-Stack Developer
           </p>
-          <p className="font-body italic font-light text-xl md:text-3xl text-[#ff9a3c] mt-1">
+          <p className="font-body font-semibold text-xl md:text-3xl text-[#ff3b30] mt-1">
             &amp; AI/GenAI Engineer
           </p>
         </motion.div>
@@ -102,14 +106,14 @@ const Hero = () => {
         >
           <a
             href="#projects"
-            className="group flex items-center gap-2 px-6 py-3 bg-white text-black font-display font-medium rounded-full hover:bg-white/90 transition-all duration-300"
+            className="group flex items-center gap-2 px-6 py-3 bg-white text-black font-display font-semibold rounded-full hover:bg-white/90 transition-all duration-300"
           >
             View Projects
             <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
           <a
             href="#contact"
-            className="px-6 py-3 border border-white/25 text-white font-display font-medium rounded-full hover:border-white/60 transition-all duration-300"
+            className="px-6 py-3 border border-white/25 text-white font-display font-semibold rounded-full hover:border-white/60 transition-all duration-300"
           >
             Get in Touch
           </a>
@@ -134,9 +138,9 @@ const Hero = () => {
       >
         <motion.div style={{ x: marqueeX }} className="marquee-track">
           {[...skills, ...skills].map((skill, i) => (
-            <span key={i} className="flex items-center whitespace-nowrap font-mono text-xs uppercase tracking-[0.15em] text-white/40">
+            <span key={i} className="flex items-center whitespace-nowrap font-mono text-xs font-extrabold uppercase tracking-[0.2em] text-white/40">
               <span className="mx-7">{skill}</span>
-              <span className="text-[#ff7a00]/50">&#9679;</span>
+              <span className="text-primary/50">&#9679;</span>
             </span>
           ))}
         </motion.div>

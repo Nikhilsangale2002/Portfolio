@@ -18,10 +18,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', 'Inter', '"Helvetica Neue"', 'sans-serif'],
-        body: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'Inter', '"Helvetica Neue"', 'sans-serif'],
-        hand: ['Caveat', 'cursive'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        sans: ['Archivo', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['Archivo', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        body: ['Archivo', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['Archivo', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

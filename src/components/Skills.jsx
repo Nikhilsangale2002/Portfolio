@@ -25,10 +25,10 @@ const Skills = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <p className="text-primary font-display text-sm tracking-[0.3em] uppercase mb-4">
+          <p className="text-primary font-display text-sm font-extrabold tracking-[0.2em] uppercase mb-4">
             Expertise
           </p>
-          <h2 className="text-3xl md:text-5xl font-display font-bold">
+          <h2 className="text-3xl md:text-5xl font-display font-extrabold uppercase tracking-[-0.04em]">
             Technical <span className="text-gradient">Skills</span>
           </h2>
         </motion.div>
@@ -66,7 +66,7 @@ const Skills = () => {
               initial={{ opacity: 0, scale: 0.8 }}
               animate={isInView ? { opacity: 1, scale: 1 } : {}}
               transition={{ duration: 0.4, delay: 0.3 + i * 0.05 }}
-              className="px-4 py-2 glass rounded-lg text-sm font-medium text-foreground"
+              className="px-4 py-2 glass rounded-lg text-sm font-semibold text-foreground"
             >
               {skill}
             </motion.span>
@@ -85,7 +85,7 @@ const Skills = () => {
             { num: "5+", label: "Technologies" },
           ].map((stat, i) => (
             <div key={stat.label} className="text-center">
-              <p className="text-3xl font-display font-bold text-primary">{stat.num}</p>
+              <p className="text-3xl font-display font-extrabold tabular-nums text-primary">{stat.num}</p>
               <p className="text-sm text-muted-foreground mt-1">{stat.label}</p>
             </div>
           ))}

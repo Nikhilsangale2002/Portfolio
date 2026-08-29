@@ -66,11 +66,11 @@ const Contact = () => {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          <p className="text-primary font-mono text-xs tracking-[0.25em] uppercase mb-5">
+          <p className="text-primary font-mono text-xs font-extrabold tracking-[0.2em] uppercase mb-5">
             /Contact
           </p>
           <Reveal onScroll className="mb-5">
-            <h2 className="text-4xl md:text-6xl font-display font-bold tracking-tight">
+            <h2 className="text-4xl md:text-6xl font-display font-extrabold uppercase tracking-[-0.04em]">
               Let's work <span className="text-gradient">together.</span>
             </h2>
           </Reveal>
@@ -131,7 +131,7 @@ const Contact = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group w-full md:w-auto px-8 py-3.5 bg-[#161616] text-white font-display font-medium rounded-full
+              className="group w-full md:w-auto px-8 py-3.5 bg-[#161616] text-white font-display font-semibold rounded-full
                 hover:bg-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-300
                 flex items-center justify-center gap-2 disabled:opacity-50 disabled:hover:scale-100"
             >
@@ -141,7 +141,7 @@ const Contact = () => {
             <a
               href="mailto:nikhilsangale121@gmail.com"
               onClick={() => posthog?.capture('contact_email_click')}
-              className="group w-full md:w-auto px-8 py-3.5 border border-border text-foreground font-display font-medium rounded-full
+              className="group w-full md:w-auto px-8 py-3.5 border border-border text-foreground font-display font-semibold rounded-full
                 hover:border-foreground/40 transition-all duration-300 flex items-center justify-center gap-2"
             >
               Email instead

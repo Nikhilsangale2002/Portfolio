@@ -1,6 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion"
-import { useState } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import Reveal from "./Reveal"
+import DotNav from "./DotNav"
+import { useScrollCarousel } from "../hooks/useScrollCarousel"
 import reclaimIcon from "../assets/reclaim/reclaim-icon.jpg"
 import carecallerIcon from "../assets/carecaller/icon.png"
 import carecallerPhone1 from "../assets/carecaller/phone-1.jpg"
@@ -59,7 +61,7 @@ const StoreBadge = ({ href, kind }) => {
     >
       <Icon className="w-5 h-5" />
       <span className="flex flex-col leading-tight text-left">
-        <span className="text-[9px] uppercase tracking-[0.15em] text-muted-foreground">{hint}</span>
+        <span className="text-[9px] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">{hint}</span>
         <span className="text-sm font-display font-semibold">{label}</span>
       </span>
     </a>
@@ -120,13 +122,90 @@ const experienceData = [
   },
 ]
 
+const ExperienceCard = ({ exp }) => {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -16 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="relative glass rounded-2xl p-8 md:p-14 overflow-hidden"
+    >
+      {/* attribution */}
+      <div className="relative flex items-center justify-center gap-4">
+        <img
+          src={exp.app.icon}
+          alt={`${exp.project} app icon`}
+          className="w-12 h-12 rounded-xl border border-border shadow-lg shadow-primary/10 shrink-0"
+        />
+        <div className="text-left">
+          <p className="text-primary font-display text-xs font-extrabold tracking-[0.2em] uppercase mb-1">
+            {exp.project}
+          </p>
+          <p className="font-display font-semibold text-lg">{exp.role}</p>
+          <p className="text-muted-foreground text-sm tabular-nums">{exp.company} · {exp.period}</p>
+        </div>
+      </div>
+
+      {/* details — always shown */}
+      <div className="relative mt-8 pt-8 border-t border-border">
+        <p className="text-muted-foreground text-sm mb-6">{exp.location}</p>
+        <p className="text-foreground/90 leading-relaxed mb-7">{exp.description}</p>
+
+        {(exp.app?.appStore || exp.app?.website) && (
+          <div className="flex flex-wrap items-center gap-3 mb-7">
+            {exp.app.appStore && <StoreBadge href={exp.app.appStore} kind="apple" />}
+            {exp.app.playStore && <StoreBadge href={exp.app.playStore} kind="play" />}
+            {exp.app.chromeStore && <StoreBadge href={exp.app.chromeStore} kind="chrome" />}
+            {exp.app.website && <StoreBadge href={exp.app.website} kind="web" />}
+          </div>
+        )}
+
+        {exp.app?.screens && (
+          <div className="screens-wrap relative overflow-hidden mb-8">
+            <div className="screens-track">
+              {[...exp.app.screens, ...exp.app.screens].map((src, i) => (
+                <div key={i} className="phone-frame">
+                  <img src={src} alt={`${exp.project} app screenshot`} loading="lazy" />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <h4 className="text-sm font-display font-extrabold uppercase tracking-[0.2em] text-muted-foreground mb-3">Highlights</h4>
+        <ul className="space-y-3 mb-8">
+          {exp.responsibilities.map((r, i) => (
+            <li key={i} className="flex gap-3 text-sm text-muted-foreground leading-relaxed">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+              {r}
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex flex-wrap gap-2">
+          {exp.technologies.map((t) => (
+            <span key={t} className="text-xs px-3 py-1 rounded-full bg-secondary text-secondary-foreground">
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+    </motion.article>
+  )
+}
+
 const Experience = () => {
-  const [active, setActive] = useState(0)
+  const total = experienceData.length
+  const { sectionRef, active, setActive, vhPerItem } = useScrollCarousel(total, 85)
   const exp = experienceData[active]
+
+  const goPrev = () => setActive((a) => (a - 1 + total) % total)
+  const goNext = () => setActive((a) => (a + 1) % total)
 
   return (
     <section id="experience" className="py-28 md:py-36 px-6">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-5xl mx-auto mb-12 md:mb-16">
         {/* Section label */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -135,137 +214,50 @@ const Experience = () => {
           transition={{ duration: 0.6 }}
           className="flex items-center gap-4 mb-12"
         >
-          <span className="text-primary font-mono text-xs tracking-[0.25em] uppercase">03</span>
+          <span className="text-primary font-mono text-xs font-extrabold tracking-[0.2em] uppercase">03</span>
           <span className="h-px flex-1 max-w-[80px] bg-border" />
-          <p className="text-muted-foreground font-mono text-xs tracking-[0.25em] uppercase">/Experience</p>
+          <p className="text-muted-foreground font-mono text-xs font-extrabold tracking-[0.2em] uppercase">/Experience</p>
         </motion.div>
 
-        <Reveal onScroll className="mb-12 md:mb-16">
-          <h2 className="text-3xl md:text-5xl font-display font-bold">
+        <Reveal onScroll className="text-center">
+          <h2 className="text-3xl md:text-5xl font-display font-extrabold uppercase tracking-[-0.04em]">
             Where I've <span className="text-gradient">Worked</span>
           </h2>
         </Reveal>
+      </div>
 
-        <div className="grid lg:grid-cols-[0.85fr_1.15fr] gap-8 lg:gap-14">
-          {/* Master: selectable role list */}
-          <div className="flex flex-col min-w-0">
-            {experienceData.map((item, i) => {
-              const isActive = i === active
-              return (
-                <button
-                  key={item.company}
-                  onMouseEnter={() => setActive(i)}
-                  onClick={() => setActive(i)}
-                  className="group relative text-left py-6 border-t border-border last:border-b"
-                >
-                  {/* active accent bar */}
-                  <span
-                    className={`absolute left-0 top-0 h-full w-[2px] bg-primary origin-top transition-transform duration-500 ${
-                      isActive ? "scale-y-100" : "scale-y-0"
-                    }`}
-                  />
-                  <div className="flex items-baseline gap-4 pl-5">
-                    <span
-                      className={`font-display text-sm tabular-nums transition-colors duration-300 ${
-                        isActive ? "text-primary" : "text-muted-foreground/50"
-                      }`}
-                    >
-                      0{i + 1}
-                    </span>
-                    <div className="flex-1">
-                      <h3
-                        className={`font-display font-bold text-xl md:text-2xl transition-colors duration-300 ${
-                          isActive ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
-                        }`}
-                      >
-                        {item.role}
-                      </h3>
-                      <p className={`text-sm mt-1 transition-colors duration-300 ${isActive ? "text-primary/90" : "text-muted-foreground"}`}>
-                        {item.company} · {item.period}
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
+      {/* Scroll-driven quote-card carousel */}
+      <div ref={sectionRef} className="relative" style={{ height: `${total * vhPerItem}vh` }}>
+        <div className="sticky top-28 md:top-32 max-w-5xl mx-auto px-6">
+          <AnimatePresence mode="wait">
+            <ExperienceCard key={active} exp={exp} />
+          </AnimatePresence>
 
-          {/* Detail: animated panel for active role */}
-          <div className="relative min-h-[420px] min-w-0">
-            <AnimatePresence mode="wait">
-              <motion.article
-                key={active}
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="relative glass rounded-2xl p-7 md:p-9 overflow-hidden"
+          {/* carousel nav */}
+          {total > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-6">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous role"
+                className="text-muted-foreground hover:text-foreground transition-colors duration-300"
               >
-                {/* watermark index */}
-                <span className="pointer-events-none absolute -top-8 -right-2 font-display font-bold text-[9rem] leading-none text-primary/[0.06] select-none">
-                  0{active + 1}
-                </span>
-
-                <div className="flex items-start gap-4">
-                  {exp.app && (
-                    <img
-                      src={exp.app.icon}
-                      alt={`${exp.project} app icon`}
-                      className="w-14 h-14 rounded-2xl border border-border shadow-lg shadow-primary/10 shrink-0"
-                    />
-                  )}
-                  <div>
-                    <p className="text-primary font-display text-xs tracking-[0.25em] uppercase mb-3">
-                      {exp.project}
-                    </p>
-                    <h3 className="text-2xl md:text-3xl font-display font-bold">{exp.role}</h3>
-                    <p className="text-muted-foreground text-sm mt-2 mb-6">
-                      {exp.company} · {exp.location}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="text-foreground/90 leading-relaxed mb-7">{exp.description}</p>
-
-                {(exp.app?.appStore || exp.app?.website) && (
-                  <div className="flex flex-wrap items-center gap-3 mb-7 no-print">
-                    {exp.app.appStore && <StoreBadge href={exp.app.appStore} kind="apple" />}
-                    {exp.app.playStore && <StoreBadge href={exp.app.playStore} kind="play" />}
-                    {exp.app.chromeStore && <StoreBadge href={exp.app.chromeStore} kind="chrome" />}
-                    {exp.app.website && <StoreBadge href={exp.app.website} kind="web" />}
-                  </div>
-                )}
-                {exp.app?.screens && (
-                  <div className="screens-wrap relative overflow-hidden mb-8 no-print">
-                    <div className="screens-track">
-                      {[...exp.app.screens, ...exp.app.screens].map((src, i) => (
-                        <div key={i} className="phone-frame">
-                          <img src={src} alt={`${exp.project} app screenshot`} loading="lazy" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <ul className="space-y-3 mb-8">
-                  {exp.responsibilities.map((r, i) => (
-                    <li key={i} className="flex gap-3 text-sm text-muted-foreground leading-relaxed">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                      {r}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex flex-wrap gap-2 pt-6 border-t border-border">
-                  {exp.technologies.map((t) => (
-                    <span key={t} className="text-xs px-3 py-1 rounded-full bg-secondary text-secondary-foreground">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </motion.article>
-            </AnimatePresence>
-          </div>
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <span className="font-display text-sm tabular-nums text-muted-foreground/70">
+                0{active + 1} / 0{total}
+              </span>
+              <DotNav count={total} active={active} onChange={setActive} labelPrefix="Role " />
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next role"
+                className="text-muted-foreground hover:text-foreground transition-colors duration-300"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>

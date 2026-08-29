@@ -1,9 +1,9 @@
-import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motion"
-import { useState } from "react"
+import { motion, AnimatePresence } from "framer-motion"
 import { usePostHog } from "posthog-js/react"
 import Reveal, { BlurIn } from "./Reveal"
-import { createPortal } from "react-dom"
-import { ArrowUpRight, Github, X, Brain, Code2, Briefcase, Search } from "lucide-react"
+import DotNav from "./DotNav"
+import { useScrollCarousel } from "../hooks/useScrollCarousel"
+import { ArrowUpRight, ChevronLeft, ChevronRight, Github, Brain, Code2, Briefcase, Search } from "lucide-react"
 import kavachaiLogo from "../assets/KavachAI.svg"
 
 const projectsData = [
@@ -93,34 +93,82 @@ const projectsData = [
 
 const iconMap = { Brain, Code2, Briefcase, Search }
 
-const Projects = () => {
-  const [hovered, setHovered] = useState(null)
-  const [selected, setSelected] = useState(null)
+const ProjectCard = ({ project }) => {
   const posthog = usePostHog()
-  const mx = useMotionValue(0)
-  const my = useMotionValue(0)
-  const x = useSpring(mx, { stiffness: 250, damping: 28, mass: 0.4 })
-  const y = useSpring(my, { stiffness: 250, damping: 28, mass: 0.4 })
+  const Icon = iconMap[project.icon]
 
-  const handleMouseMove = (e) => {
-    mx.set(e.clientX)
-    my.set(e.clientY)
-  }
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -16 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="relative glass rounded-2xl p-8 md:p-14 overflow-hidden"
+    >
+      {/* attribution */}
+      <div className="relative flex items-center justify-center gap-4">
+        <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
+          {project.logo
+            ? <img src={project.logo} alt={`${project.title} logo`} className="w-8 h-8 object-contain" />
+            : Icon && <Icon className="w-5 h-5 text-primary" />}
+        </div>
+        <div className="text-left">
+          <p className="font-display font-semibold text-lg">{project.title}</p>
+          <p className="text-muted-foreground text-sm tabular-nums">{project.subtitle} · {project.year}</p>
+        </div>
+      </div>
 
-  const openModal = (project) => {
-    setSelected(project)
-    document.body.style.overflow = 'hidden'
-  }
-  const closeModal = () => {
-    setSelected(null)
-    document.body.style.overflow = ''
-  }
+      {/* details — always shown */}
+      <div className="relative mt-8 pt-8 border-t border-border">
+        <p className="text-foreground/90 leading-relaxed mb-7">{project.overview}</p>
 
-  const SelectedIcon = selected ? iconMap[selected.icon] : null
+        <h4 className="text-sm font-display font-extrabold uppercase tracking-[0.2em] text-muted-foreground mb-3">Highlights</h4>
+        <ul className="space-y-3 mb-8">
+          {project.highlights.map((h, i) => (
+            <li key={i} className="flex gap-3 text-sm text-muted-foreground leading-relaxed">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+              {h}
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex flex-wrap gap-2 mb-8">
+          {project.tags.map((tag) => (
+            <span key={tag} className="text-xs px-3 py-1 rounded-full bg-secondary text-secondary-foreground">
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        {project.link && (
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => posthog?.capture('project_link_click', { project: project.title })}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-display font-semibold rounded-lg hover:brightness-110 transition-all duration-300"
+          >
+            <Github className="w-4 h-4" />
+            View Repository
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
+        )}
+      </div>
+    </motion.article>
+  )
+}
+
+const Projects = () => {
+  const total = projectsData.length
+  const { sectionRef, active, setActive, vhPerItem } = useScrollCarousel(total, 85)
+  const project = projectsData[active]
+
+  const goPrev = () => setActive((a) => (a - 1 + total) % total)
+  const goNext = () => setActive((a) => (a + 1) % total)
 
   return (
     <section id="projects" className="py-28 md:py-36 px-6">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-5xl mx-auto mb-12 md:mb-16">
         {/* Section label */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -129,181 +177,51 @@ const Projects = () => {
           transition={{ duration: 0.6 }}
           className="flex items-center gap-4 mb-12"
         >
-          <span className="text-primary font-mono text-xs tracking-[0.25em] uppercase">02</span>
+          <span className="text-primary font-mono text-xs font-extrabold tracking-[0.2em] uppercase">02</span>
           <span className="h-px flex-1 max-w-[80px] bg-border" />
-          <p className="text-muted-foreground font-mono text-xs tracking-[0.25em] uppercase">/Selected Work</p>
+          <p className="text-muted-foreground font-mono text-xs font-extrabold tracking-[0.2em] uppercase">/Selected Work</p>
         </motion.div>
 
-        <Reveal onScroll className="mb-3">
-          <h2 className="text-3xl md:text-5xl font-display font-bold">
+        <Reveal onScroll className="mb-3 text-center">
+          <h2 className="text-3xl md:text-5xl font-display font-extrabold uppercase tracking-[-0.04em]">
             Featured <span className="text-gradient">Projects</span>
           </h2>
         </Reveal>
-        <BlurIn className="text-muted-foreground text-sm mb-12 md:mb-16">Click a project to see details &amp; open the repository.</BlurIn>
-
-        {/* Index rows */}
-        <div onMouseMove={handleMouseMove}>
-          {projectsData.map((project, i) => {
-            const Icon = iconMap[project.icon]
-            const isHovered = hovered === i
-            const dimmed = hovered !== null && !isHovered
-            return (
-              <motion.button
-                key={project.title}
-                type="button"
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
-                onMouseEnter={() => setHovered(i)}
-                onMouseLeave={() => setHovered(null)}
-                onClick={() => openModal(project)}
-                className="group relative block w-full text-left border-t border-border last:border-b"
-              >
-                {/* sweep fill on hover */}
-                <span className="absolute inset-0 -z-0 origin-left scale-x-0 bg-primary/[0.04] transition-transform duration-500 ease-out group-hover:scale-x-100" />
-
-                <div
-                  className={`relative z-10 grid grid-cols-[auto_1fr_auto] items-center gap-5 md:gap-8 py-7 md:py-9 transition-all duration-500 ${
-                    dimmed ? "opacity-40" : "opacity-100"
-                  }`}
-                >
-                  {/* index + mobile icon */}
-                  <div className="flex items-center gap-4">
-                    <span className={`font-display text-sm tabular-nums transition-colors duration-300 ${isHovered ? "text-primary" : "text-muted-foreground/50"}`}>
-                      0{i + 1}
-                    </span>
-                    <span className="md:hidden w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
-                      {project.logo
-                        ? <img src={project.logo} alt={`${project.title} logo`} className="w-6 h-6 object-contain" />
-                        : <Icon className="w-4 h-4 text-primary" />}
-                    </span>
-                  </div>
-
-                  {/* title block */}
-                  <div className="min-w-0 md:flex md:items-baseline md:gap-4 md:transition-transform md:duration-500 md:group-hover:translate-x-3">
-                    <h3 className={`font-display font-bold text-2xl md:text-4xl tracking-tight transition-colors duration-300 ${isHovered ? "text-primary" : "text-foreground"}`}>
-                      {project.title}
-                    </h3>
-                    <p className="text-muted-foreground text-sm md:text-base mt-1 md:mt-0">{project.subtitle}</p>
-                  </div>
-
-                  {/* meta */}
-                  <div className="flex items-center gap-4 md:gap-6 shrink-0">
-                    <span className="hidden sm:block text-sm text-muted-foreground tabular-nums">{project.year}</span>
-                    <ArrowUpRight
-                      className={`w-6 h-6 md:w-7 md:h-7 transition-all duration-300 ${
-                        isHovered ? "text-primary translate-x-1 -translate-y-1" : "text-muted-foreground"
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                {/* tags row */}
-                <div className="relative z-10 flex flex-wrap gap-2 pb-7 md:pb-8 md:pl-[3.25rem]">
-                  {project.tags.map((tag) => (
-                    <span key={tag} className="text-xs px-3 py-1 rounded-full bg-secondary text-secondary-foreground">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </motion.button>
-            )
-          })}
-        </div>
+        <BlurIn className="text-muted-foreground text-sm text-center">Scroll to browse, then open a project for the full breakdown.</BlurIn>
       </div>
 
-      {/* Cursor-following "View Project" pill (desktop) */}
-      <AnimatePresence>
-        {hovered !== null && !selected && (
-          <motion.div
-            className="pointer-events-none fixed top-0 left-0 z-40 hidden lg:block"
-            style={{ x, y }}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.25 }}
-          >
-            <div className="-translate-x-1/2 -translate-y-1/2 flex items-center gap-2 pl-4 pr-3 py-2.5 rounded-full bg-foreground text-background font-display font-medium text-sm tracking-wide shadow-2xl shadow-black/20 whitespace-nowrap">
-              View Project
-              <ArrowUpRight className="w-4 h-4" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Scroll-driven quote-card carousel */}
+      <div ref={sectionRef} className="relative" style={{ height: `${total * vhPerItem}vh` }}>
+        <div className="sticky top-28 md:top-32 max-w-5xl mx-auto px-6">
+          <AnimatePresence mode="wait">
+            <ProjectCard key={active} project={project} />
+          </AnimatePresence>
 
-      {/* Detail modal */}
-      {selected && createPortal(
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm"
-          onClick={closeModal}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            data-lenis-prevent
-            className="relative glass rounded-2xl p-7 md:p-9 max-w-2xl w-full max-h-[85vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
+          {/* carousel nav */}
+          <div className="mt-8 flex items-center justify-center gap-6">
             <button
-              className="absolute top-5 right-5 text-muted-foreground hover:text-foreground transition-colors"
-              onClick={closeModal}
-              aria-label="Close"
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous project"
+              className="text-muted-foreground hover:text-foreground transition-colors duration-300"
             >
-              <X className="w-5 h-5" />
+              <ChevronLeft className="w-5 h-5" />
             </button>
-
-            {/* header */}
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 overflow-hidden">
-                {selected.logo
-                  ? <img src={selected.logo} alt={`${selected.title} logo`} className="w-9 h-9 object-contain" />
-                  : SelectedIcon && <SelectedIcon className="w-7 h-7 text-primary" />}
-              </div>
-              <div>
-                <h3 className="text-2xl font-display font-bold">{selected.title}</h3>
-                <p className="text-primary/80 text-sm">{selected.subtitle} · {selected.year}</p>
-              </div>
-            </div>
-
-            <p className="text-foreground/90 leading-relaxed mb-7">{selected.overview}</p>
-
-            <h4 className="text-sm font-display font-semibold uppercase tracking-wider text-muted-foreground mb-3">Highlights</h4>
-            <ul className="space-y-3 mb-8">
-              {selected.highlights.map((h, i) => (
-                <li key={i} className="flex gap-3 text-sm text-muted-foreground leading-relaxed">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  {h}
-                </li>
-              ))}
-            </ul>
-
-            <div className="flex flex-wrap gap-2 mb-8">
-              {selected.tags.map((tag) => (
-                <span key={tag} className="text-xs px-3 py-1 rounded-full bg-secondary text-secondary-foreground">
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            {selected.link && (
-              <a
-                href={selected.link}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => posthog?.capture('project_link_click', { project: selected.title })}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-display font-medium rounded-lg hover:brightness-110 transition-all duration-300"
-              >
-                <Github className="w-4 h-4" />
-                View Repository
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
-            )}
-          </motion.div>
-        </div>,
-        document.body
-      )}
+            <span className="font-display text-sm tabular-nums text-muted-foreground/70">
+              0{active + 1} / 0{total}
+            </span>
+            <DotNav count={total} active={active} onChange={setActive} labelPrefix="Project " />
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next project"
+              className="text-muted-foreground hover:text-foreground transition-colors duration-300"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

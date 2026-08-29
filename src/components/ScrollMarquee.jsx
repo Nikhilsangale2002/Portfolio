@@ -15,7 +15,7 @@ const ScrollMarquee = ({ text, direction = 1 }) => {
     <div ref={ref} aria-hidden="true" className="relative overflow-hidden py-6 md:py-10 select-none no-print">
       <motion.div
         style={{ x }}
-        className="whitespace-nowrap font-display font-bold uppercase leading-none tracking-tight text-outline text-[clamp(4.5rem,11vw,10rem)]"
+        className="whitespace-nowrap font-display font-extrabold uppercase leading-none tracking-[-0.04em] text-outline text-[clamp(4.5rem,11vw,10rem)]"
       >
         {Array.from({ length: 6 }, () => text).join("  —  ")}
       </motion.div>

@@ -23,7 +23,7 @@ const Header = () => {
         transition={{ duration: 0.6 }}
         className="fixed top-0 left-0 right-0 z-50 mix-blend-difference text-white"
       >
-        <div className="flex items-center justify-between px-6 md:px-10 h-14 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em]">
+        <div className="flex items-center justify-between px-6 md:px-10 h-14 font-mono text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.2em]">
           <a href="#about" className="hidden md:block opacity-80 hover:opacity-100 transition-opacity duration-300">
             /About Me
           </a>
@@ -31,7 +31,7 @@ const Header = () => {
           <motion.a
             href="#home"
             style={{ opacity: headerOpacity, y: headerY }}
-            className="md:absolute md:left-1/2 md:-translate-x-1/2 font-semibold tracking-[0.25em] hover:opacity-100 transition-opacity duration-300"
+            className="md:absolute md:left-1/2 md:-translate-x-1/2 font-extrabold uppercase tracking-[0.2em] hover:opacity-100 transition-opacity duration-300"
           >
             Nikhil Sangale
           </motion.a>
@@ -74,7 +74,7 @@ const Header = () => {
                 initial={{ opacity: 0, x: -24 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 + i * 0.07, duration: 0.4 }}
-                className="font-display font-bold text-4xl py-3 border-b border-border text-foreground hover:text-primary transition-colors"
+                className="font-display font-extrabold uppercase tracking-[-0.04em] text-4xl py-3 border-b border-border text-foreground hover:text-primary transition-colors"
               >
                 {link}
               </motion.a>

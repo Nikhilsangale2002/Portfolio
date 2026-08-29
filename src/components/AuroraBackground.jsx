@@ -1,9 +1,9 @@
 import { Canvas, useFrame } from "@react-three/fiber"
 import { useMemo, useRef, useEffect, useState } from "react"
 
-// Domain-warped fbm "silk smoke" — warm orange rising from the bottom of the
-// black hero, like molten light. Rendered absolutely inside the hero section.
-// Alpha stays low so the charcoal body background reads through.
+// Domain-warped fbm "silk smoke" — molten red rising from the bottom of the
+// black hero, like liquid signal-red light. Rendered absolutely inside the
+// hero section. Alpha stays low so the charcoal body background reads through.
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -57,13 +57,13 @@ const fragmentShader = /* glsl */ `
                   fbm(p + 2.4 * q + vec2(8.3, 2.8) - t * 0.4));
     float f = fbm(p + 2.2 * r);
 
-    // palette: black -> ember -> orange -> golden highlights
-    vec3 ember  = vec3(0.35, 0.09, 0.01);
-    vec3 orange = vec3(1.00, 0.48, 0.04);
-    vec3 gold   = vec3(1.00, 0.76, 0.42);
+    // palette: black -> ember -> signal red -> hot highlight
+    vec3 ember = vec3(0.30, 0.02, 0.02);
+    vec3 red   = vec3(0.88, 0.02, 0.06);
+    vec3 hot   = vec3(1.00, 0.30, 0.28);
 
-    vec3 col = mix(ember, orange, smoothstep(0.35, 0.75, f));
-    col = mix(col, gold, smoothstep(0.78, 0.95, f) * 0.6);
+    vec3 col = mix(ember, red, smoothstep(0.35, 0.75, f));
+    col = mix(col, hot, smoothstep(0.78, 0.95, f) * 0.6);
 
     // ribbons: brightness concentrated in noise ridges
     float ridge = smoothstep(0.42, 0.62, f) * (1.0 - smoothstep(0.62, 0.92, f));
