@@ -108,7 +108,7 @@
 
 /* Hero stage. --mx/--my (cursor, -1..1) and --s (scroll away, 0..1) are written by Hero.jsx.
    --sc halves everything on phones; --px/--py is where the phone sits (% of the hero). */
-.hs { --mx: 0; --my: 0; --s: 0; --sc: .5; --px: 50; --py: 33; }
+.hs { --mx: 0; --my: 0; --s: 0; --sc: .5; --px: 50; --py: 50; }
 @media (min-width: 1024px) { .hs { --sc: 1; --px: 80; --py: 46; } }
 .hs-shift {
   --lx: var(--lx0); --ly: var(--ly0);
@@ -185,8 +185,8 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Work scroll: --spin (turns), --zoom (0..1), --k (zoom scale), --u (chapter position) come from WorkScroll.jsx. */
 .ws { --mx: 0; --my: 0; --u: 0; --spin: 0; --zoom: 0; --k: 0; --base: 1; --off: 0px; }
-.ws { --sc: .5; }
-@media (min-width: 1024px) { .ws { --sc: 1; } }
+.ws { --sc: .5; --ty: .4; --ty0: 14%; --tr: 80px; }
+@media (min-width: 1024px) { .ws { --sc: 1; --ty: 1; --ty0: 0%; --tr: 380px; } }
 .ws-deb { width: calc(var(--w) * var(--sc)); }
 .ws-phone { transform: translateY(calc(var(--off) * (1 - var(--zoom)))) scale(calc(var(--base) * (1 + var(--zoom) * var(--k)))); transition: transform 500ms var(--ease-out); }
 .ws-turn { transform: rotateY(calc(var(--spin) * -360deg + var(--mx) * 14deg * (1 - var(--zoom)))) rotateX(calc(var(--my) * -10deg * (1 - var(--zoom)))); transition: transform 500ms var(--ease-out); }

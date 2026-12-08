@@ -54,9 +54,9 @@ function Pinned() {
     el.style.setProperty('--zoom', pose.zoom.toFixed(3))
     // phones: a smaller phone, a bit above centre, that still grows to fill the screen
     const small = innerWidth < 1024
-    const base = small ? 0.62 : 1
+    const base = small ? 0.5 : 1
     el.style.setProperty('--base', base)
-    el.style.setProperty('--off', small ? `${(-0.08 * innerHeight).toFixed(0)}px` : '0px')
+    el.style.setProperty('--off', small ? `${(-0.1 * innerHeight).toFixed(0)}px` : '0px')
     el.style.setProperty('--k', (innerHeight / (PHONE_H * base) * 1.04 - 1).toFixed(3))
     setAt((a) => (a === pose.shown ? a : pose.shown))
   }
@@ -87,8 +87,8 @@ function Pinned() {
         {CHAPTERS.map((c, i) => c.debris.map((d) => (
           <img key={c.title + d.src + d.x} src={d.src} alt="" aria-hidden="true" loading="lazy"
             className="ws-deb absolute rounded-[14px] object-cover object-top transition-opacity duration-500"
-            style={{ left: `${d.x}%`, top: `${d.y}%`, '--w': `${d.w}px`, aspectRatio: d.ratio, opacity: i === at ? 'calc(1 - var(--zoom))' : 0,
-              transform: `translateY(calc((0.5 - (var(--u) - ${i})) * ${d.d} * 380px)) rotate(${d.rot}deg)`, boxShadow: '0 30px 60px -30px rgba(0,0,0,.45), 0 0 0 1px var(--line)' }} />
+            style={{ left: `${d.x}%`, top: `calc(${d.y}% * var(--ty) + var(--ty0))`, '--w': `${d.w}px`, aspectRatio: d.ratio, opacity: i === at ? 'calc(1 - var(--zoom))' : 0,
+              transform: `translateY(calc((0.5 - (var(--u) - ${i})) * ${d.d} * var(--tr))) rotate(${d.rot}deg)`, boxShadow: '0 30px 60px -30px rgba(0,0,0,.45), 0 0 0 1px var(--line)' }} />
         )))}
 
         <div aria-hidden="true" className="absolute inset-0 bg-[#0c0b10]" style={{ opacity: 'var(--zoom)' }} />
@@ -109,10 +109,10 @@ function Pinned() {
           <p className="m-0 font-mono text-xs text-mute" aria-live="polite">{pad2(at + 1)} / {pad2(N)}</p>
         </div>
 
-        <div className="absolute left-5 lg:left-10 bottom-14 lg:bottom-28 max-w-[300px] lg:max-w-[360px]" style={{ opacity: 'calc(1 - var(--zoom) * 2)' }}>
-          <h2 className="m-0 text-[28px] lg:text-[34px] tracking-[-0.035em] font-semibold">{cur.title}</h2>
-          <p className="mt-2 mb-0 font-serif text-lg lg:text-xl leading-[1.3] text-fg2">{cur.sub}</p>
-          <CasesLink className="mt-5 px-[18px] py-2.5 border border-line2 text-sm font-medium">Case study</CasesLink>
+        <div className="absolute left-5 lg:left-10 bottom-10 lg:bottom-28 max-w-[340px] lg:max-w-[360px]" style={{ opacity: 'calc(1 - var(--zoom) * 2)' }}>
+          <h2 className="m-0 text-[26px] lg:text-[34px] tracking-[-0.035em] font-semibold">{cur.title}</h2>
+          <p className="mt-1.5 mb-0 font-serif text-base lg:text-xl leading-[1.3] text-fg2">{cur.sub}</p>
+          <CasesLink className="mt-3 lg:mt-5 px-[18px] py-2.5 border border-line2 text-sm font-medium">Case study</CasesLink>
         </div>
 
         <div className="absolute inset-x-0 bottom-0 px-5 pt-32 pb-14 lg:px-10 lg:pt-0 lg:pb-28 bg-gradient-to-t from-[#0c0b10] from-55% to-transparent lg:bg-none flex flex-col lg:flex-row gap-5 justify-between items-start lg:items-end text-[#f5f5f7]" style={{ opacity: 'clamp(0, calc(var(--zoom) * 3 - 2), 1)', pointerEvents: 'none' }}>

@@ -9,11 +9,11 @@ const SCREENS = [
 ]
 // Floating screens round the phone. x/y: % of the hero on desktop, m: the same on phones (everything is half size there); d: depth for the cursor shift.
 const DEBRIS = [
-  { src: img.ccHome, x: 61, y: 13, m: [7, 19], w: 112, ratio: '9 / 19', rot: -9, d: 1.4, bob: 7.5, delay: 260 },
-  { src: img.bkLanding, x: 87, y: 12, m: [66, 17], w: 170, ratio: '16 / 10', rot: 6, d: 0.8, bob: 8.5, delay: 330 },
-  { src: img.rcPhone2, x: 90, y: 40, m: [78, 31], w: 104, ratio: '9 / 19', rot: 8, d: 1.8, bob: 6.5, delay: 450 },
-  { src: img.ccWebHome, x: 62, y: 58, m: [10, 40], w: 170, ratio: '16 / 10', rot: -5, d: 1.1, bob: 9, delay: 520 },
-  { src: img.rcCover, x: 85, y: 67, m: [64, 44], w: 160, ratio: '16 / 10', rot: -4, d: 0.6, bob: 7, delay: 610 },
+  { src: img.ccHome, x: 61, y: 13, m: [5, 10], w: 112, ratio: '9 / 19', rot: -9, d: 1.4, bob: 7.5, delay: 260 },
+  { src: img.bkLanding, x: 87, y: 12, m: [68, 8], w: 170, ratio: '16 / 10', rot: 6, d: 0.8, bob: 8.5, delay: 330 },
+  { src: img.rcPhone2, x: 90, y: 40, m: [76, 42], w: 104, ratio: '9 / 19', rot: 8, d: 1.8, bob: 6.5, delay: 450 },
+  { src: img.ccWebHome, x: 62, y: 58, m: [4, 56], w: 170, ratio: '16 / 10', rot: -5, d: 1.1, bob: 9, delay: 520 },
+  { src: img.rcCover, x: 85, y: 67, m: [58, 72], w: 160, ratio: '16 / 10', rot: -4, d: 0.6, bob: 7, delay: 610 },
 ]
 const TURN_MS = 4500
 
@@ -66,9 +66,9 @@ function Stage() {
 
   const cur = SCREENS[shown]
   return (
-    <div ref={ref} aria-hidden="true" className="hs absolute inset-0 overflow-hidden pointer-events-none">
+    <div ref={ref} aria-hidden="true" className="hs order-2 lg:order-none relative h-[44svh] my-4 lg:my-0 lg:absolute lg:inset-0 lg:h-auto lg:overflow-hidden pointer-events-none">
       {SCREENS.map((c, i) => (
-        <div key={c.title} className="absolute inset-0 transition-opacity duration-[900ms]" style={{ opacity: i === shown ? 1 : 0, background: `radial-gradient(ellipse 52% 70% at 78% 46%, ${c.tint} 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 12% 96%, ${c.tint} 0%, transparent 70%)` }} />
+        <div key={c.title} className="absolute inset-0 transition-opacity duration-[900ms] [mask-image:linear-gradient(to_bottom,transparent,#000_25%,#000_65%,transparent)] lg:[mask-image:none]" style={{ opacity: i === shown ? 1 : 0, background: `radial-gradient(ellipse 52% 70% at 78% 46%, ${c.tint} 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 12% 96%, ${c.tint} 0%, transparent 70%)` }} />
       ))}
       <div className="hs-rays absolute left-[40%] -top-[30%] w-[90%] h-[140%]" />
 
@@ -155,7 +155,7 @@ export default function Hero() {
     <section id="home" className="relative min-h-[100dvh] overflow-hidden flex flex-col justify-between pt-24 md:pt-28 pb-8 px-5 md:px-10">
       <Stage />
 
-      <div className="relative z-[2] flex flex-wrap justify-between gap-x-4 gap-y-2 font-mono text-xs uppercase tracking-[.02em] text-mute">
+      <div className="relative z-[2] order-1 lg:order-none flex flex-wrap justify-between gap-x-4 gap-y-2 font-mono text-xs uppercase tracking-[.02em] text-mute">
         <span className="flex items-center gap-2.5">
           <span className="relative w-2 h-2">
             <span className="absolute inset-0 rounded-full bg-fg opacity-50 animate-[ping_1.6s_cubic-bezier(0,0,.2,1)_infinite]" />
@@ -166,12 +166,12 @@ export default function Hero() {
         <span>Pune, India / Remote</span>
       </div>
 
-      <div className="relative z-[2] mt-12">
+      <div className="relative z-[2] order-3 lg:order-none lg:mt-12">
         <FollowName />
-        <div className="mt-10 md:mt-14 grid md:grid-cols-[1.2fr_1fr] gap-8 items-end">
-          <p className="m-0 max-w-[30ch] text-[24px] md:text-[34px] leading-[1.18] tracking-[-0.02em]">
+        <div className="mt-6 md:mt-14 grid md:grid-cols-[1.2fr_1fr] gap-8 items-end">
+          <p className="m-0 max-w-[30ch] text-[20px] md:text-[34px] leading-[1.18] tracking-[-0.02em]">
             <strong className="font-semibold">Software that ships.</strong>{' '}
-            <span className="font-serif text-[26px] md:text-[36px] text-fg2">Real-time voice AI, full-stack products and the systems underneath them. Now building CareCaller and Bookmarked.</span>
+            <span className="font-serif text-[22px] md:text-[36px] text-fg2">Real-time voice AI, full-stack products and the systems underneath them. Now building CareCaller and Bookmarked.</span>
           </p>
           <div className="flex gap-3 md:justify-end flex-wrap">
             <a href="#/work" className="press inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-fg text-inv font-medium">
