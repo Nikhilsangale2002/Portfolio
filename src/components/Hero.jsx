@@ -1,167 +1,142 @@
-import { motion, useScroll, useTransform } from "framer-motion"
-import { useRef, lazy, Suspense } from "react"
-import { ArrowDown, Download, ArrowUpRight } from "lucide-react"
-import { usePostHog } from "posthog-js/react"
-import Reveal from "./Reveal"
-import resumePdf from "../assets/Nikhil_Sangale_9075910683.pdf"
-import { useNameScrollHandoff } from "../hooks/useNameScrollHandoff"
+import { useEffect, useRef } from 'react'
+import { track } from '../lib/analytics'
+import { letterTilt } from '../lib/effects'
+import { WALL } from '../data'
+import resumePdf from '../assets/Nikhil_Sangale_9075910683.pdf'
 
-const AuroraBackground = lazy(() => import("./AuroraBackground"))
+const RATIO = { phone: '9 / 19', web: '16 / 10', sq: '1 / 1' }
 
-const ease = [0.22, 1, 0.36, 1]
-
-const skills = [
-  "React", "Next.js", "Python", "Flask", "Node.js", "Docker", "AWS",
-  "MySQL", "Redis", "MongoDB", "TypeScript", "Tailwind", "CI/CD", "RabbitMQ",
-]
-
-// Black hero: giant edge-to-edge wordmark, molten red aurora rising from the
-// bottom, tiny mono meta labels.
-const Hero = () => {
+// Tilted wall of project screens drifting behind the hero (like the Bookmarked landing).
+function Wall() {
   const ref = useRef(null)
-  const posthog = usePostHog()
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  })
-  // Parallax: content drifts up + fades, marquee slides as you scroll
-  const contentY = useTransform(scrollYProgress, [0, 1], [0, -140])
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0])
-  const marqueeX = useTransform(scrollYProgress, [0, 1], [0, -120])
-  const nameScale = useTransform(scrollYProgress, [0, 1], [1, 0.94])
-  const { heroOpacity, heroY } = useNameScrollHandoff()
+
+  // Pause the drift while the hero is offscreen so it costs nothing further down the page.
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => ref.current?.classList.toggle('paused', !e.isIntersecting))
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [])
 
   return (
-    <section
-      ref={ref}
-      id="home"
-      className="relative min-h-screen flex flex-col overflow-hidden text-white bg-[radial-gradient(ellipse_at_bottom,_#3d0000_0%,_#170202_45%,_#050505_80%)]"
-    >
-      {/* Molten red silk */}
-      <Suspense fallback={null}>
-        <AuroraBackground />
-      </Suspense>
-
-      {/* Top meta bar */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 0.2 }}
-        className="relative z-10 flex items-center justify-between px-6 md:px-10 pt-24 md:pt-28 font-mono text-[10px] md:text-[11px] font-extrabold uppercase tracking-[0.2em] text-white/50"
+    <div ref={ref} aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
+      <div
+        className="absolute -left-[12%] -top-[45%] w-[124%] grid grid-cols-4 md:grid-cols-8 gap-3 md:gap-5 rotate-[-12deg]"
+        style={{ opacity: 'var(--wall-op)' }}
       >
-        <span className="flex items-center gap-2.5">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 animate-ping" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-          </span>
-          Available for work
-        </span>
-        <span className="hidden sm:block">Portfolio &mdash; 2026</span>
-      </motion.div>
-
-      {/* Main content */}
-      <motion.div
-        style={{ y: contentY, opacity: contentOpacity }}
-        className="relative z-10 flex-1 flex flex-col justify-center"
-      >
-        {/* Giant edge-to-edge wordmark */}
-        <motion.h1
-          style={{ scale: nameScale, opacity: heroOpacity, y: heroY }}
-          className="origin-center px-2 md:px-4 font-display font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-center text-[clamp(3.5rem,12.5vw,12rem)]"
-        >
-          <Reveal delay={0.25}>
-            <span className="block">
-              Ni<span className="inline-block rotate-180">k</span>hil
-            </span>
-          </Reveal>
-          <Reveal delay={0.4}>
-            <span className="block">
-              S<span className="inline-block rotate-180">a</span>ng
-              <span className="inline-block rotate-180">a</span>le
-            </span>
-          </Reveal>
-        </motion.h1>
-
-        {/* Role line */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.85, duration: 0.8, ease }}
-          className="mt-10 md:mt-14 text-center"
-        >
-          <p className="font-body font-semibold text-xl md:text-3xl text-white/85">
-            Software Engineer, Full-Stack Developer
-          </p>
-          <p className="font-body font-semibold text-xl md:text-3xl text-[#ff3b30] mt-1">
-            &amp; AI/GenAI Engineer
-          </p>
-        </motion.div>
-
-        {/* Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.05, duration: 0.8, ease }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-3 no-print"
-        >
-          <a
-            href="#projects"
-            className="group flex items-center gap-2 px-6 py-3 bg-white text-black font-display font-semibold rounded-full hover:bg-white/90 transition-all duration-300"
+        {WALL.map((col, i) => (
+          <div
+            key={i}
+            className={`${i >= 4 ? 'hidden md:flex' : 'flex'} flex-col gap-5 will-change-transform`}
+            style={{ animation: `${i % 2 ? 'drift-down' : 'drift-up'} ${70 + (i * 7) % 30}s linear infinite` }}
           >
-            View Projects
-            <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-          <a
-            href="#contact"
-            className="px-6 py-3 border border-white/25 text-white font-display font-semibold rounded-full hover:border-white/60 transition-all duration-300"
-          >
-            Get in Touch
-          </a>
-          <a
-            href={resumePdf}
-            download="Nikhil_Sangale_Resume.pdf"
-            aria-label="Download resume"
-            onClick={() => posthog?.capture('resume_download')}
-            className="group flex items-center justify-center w-12 h-12 border border-white/25 rounded-full text-white hover:border-white/60 transition-all duration-300"
-          >
-            <Download className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
-          </a>
-        </motion.div>
-      </motion.div>
-
-      {/* Skills marquee */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.3, duration: 1 }}
-        className="relative z-10 border-t border-white/10 py-4 overflow-hidden"
-      >
-        <motion.div style={{ x: marqueeX }} className="marquee-track">
-          {[...skills, ...skills].map((skill, i) => (
-            <span key={i} className="flex items-center whitespace-nowrap font-mono text-xs font-extrabold uppercase tracking-[0.2em] text-white/40">
-              <span className="mx-7">{skill}</span>
-              <span className="text-primary/50">&#9679;</span>
-            </span>
-          ))}
-        </motion.div>
-      </motion.div>
-
-      {/* Scroll cue */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.8 }}
-        className="absolute bottom-24 right-6 md:right-10 z-10 no-print"
-      >
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-        >
-          <ArrowDown className="w-5 h-5 text-white/50" />
-        </motion.div>
-      </motion.div>
-    </section>
+            {[...col, ...col].map((t, k) => (
+              <img
+                key={k}
+                src={t.src}
+                alt=""
+                loading={k < 4 && i < 4 ? 'eager' : 'lazy'}
+                decoding="async"
+                className="w-full object-cover object-top rounded-[14px]"
+                style={{ aspectRatio: RATIO[t.kind], boxShadow: '0 0 0 1px var(--line)' }}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div
+        className="absolute inset-0"
+        style={{ background: 'radial-gradient(ellipse 70% 60% at 35% 62%, var(--scrim) 0%, var(--scrim) 35%, var(--scrim2) 70%, transparent 100%), linear-gradient(var(--scrim), transparent 22%, transparent 70%, var(--scrim))' }}
+      />
+    </div>
   )
 }
 
-export default Hero
+// Follow text: each letter turns toward the pointer. Writes transforms directly (no re-render per move).
+function FollowName() {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const letters = [...ref.current.querySelectorAll('[data-l]')]
+    let raf = 0
+    let p = null
+    const paint = () => {
+      raf = 0
+      for (const el of letters) {
+        if (!p) { el.style.transform = ''; continue }
+        const r = el.getBoundingClientRect()
+        const { rx, ry, z } = letterTilt(p.x, p.y, r.left + r.width / 2, r.top + r.height / 2)
+        el.style.transform = `translateZ(${z.toFixed(1)}px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`
+      }
+    }
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(paint) }
+    const move = (e) => { p = { x: e.clientX, y: e.clientY }; schedule() }
+    const leave = () => { p = null; schedule() }
+    const host = ref.current.closest('section')
+    host.addEventListener('pointermove', move)
+    host.addEventListener('pointerleave', leave)
+    return () => {
+      cancelAnimationFrame(raf)
+      host.removeEventListener('pointermove', move)
+      host.removeEventListener('pointerleave', leave)
+    }
+  }, [])
+
+  const word = (w) => (
+    <span className="block whitespace-nowrap" aria-hidden="true">
+      {w.split('').map((ch, i) => (
+        <span key={i} data-l className="inline-block [transform-style:preserve-3d] transition-transform duration-[220ms] ease-[cubic-bezier(.23,1,.32,1)]">{ch}</span>
+      ))}
+    </span>
+  )
+
+  return (
+    <h1
+      ref={ref}
+      aria-label="Nikhil Sangale"
+      className="m-0 text-[clamp(72px,15.3vw,220px)] leading-[.84] tracking-[-0.055em] font-semibold [perspective:900px] select-none"
+    >
+      {word('Nikhil')}
+      {word('Sangale')}
+    </h1>
+  )
+}
+
+export default function Hero() {
+  return (
+    <section id="home" className="relative min-h-[100dvh] overflow-hidden flex flex-col justify-between pt-24 md:pt-28 pb-8 px-5 md:px-10">
+      <Wall />
+
+      <div className="relative z-[2] flex flex-wrap justify-between gap-x-4 gap-y-2 font-mono text-xs uppercase tracking-[.02em] text-mute">
+        <span className="flex items-center gap-2.5">
+          <span className="relative w-2 h-2">
+            <span className="absolute inset-0 rounded-full bg-fg opacity-50 animate-[ping_1.6s_cubic-bezier(0,0,.2,1)_infinite]" />
+            <span className="absolute inset-0 rounded-full bg-fg" />
+          </span>
+          Available for work
+        </span>
+        <span>Pune, India / Remote</span>
+      </div>
+
+      <div className="relative z-[2] mt-12">
+        <FollowName />
+        <div className="mt-10 md:mt-14 grid md:grid-cols-[1.2fr_1fr] gap-8 items-end">
+          <p className="m-0 max-w-[30ch] text-[24px] md:text-[34px] leading-[1.18] tracking-[-0.02em]">
+            <strong className="font-semibold">Software that ships.</strong>{' '}
+            <span className="font-serif text-[26px] md:text-[36px] text-fg2">Real-time voice AI, full-stack products and the systems underneath them. Now building CareCaller and Bookmarked.</span>
+          </p>
+          <div className="flex gap-3 md:justify-end flex-wrap">
+            <a href="#work" className="press inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-fg text-inv font-medium">
+              See the work
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M7 7l10 10M17 8v9H8" /></svg>
+            </a>
+            <a href={resumePdf} download="Nikhil_Sangale_Resume.pdf" onClick={() => track('resume_download')} className="press inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-line2 font-medium">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+              Resume
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

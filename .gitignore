@@ -33,3 +33,24 @@ dist-ssr
 # Local backup/machine-specific tool config (not for the shared repo)
 *.bak
 .kiro/settings/mcp.json
+
+# AI assistant and tooling files (local only, not part of the site)
+.claude/
+.agents/
+.kiro/
+.cursor/
+.cursorrules
+.mcp.json
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+skills-lock.json
+graphify-out/
+src/graphify-out/
+
+# Planning docs (local only)
+docs/
+
+# Original images kept locally; the site uses the .webp versions
+src/assets/NIKHIL.jpeg
+src/assets/carecaller-web/*.jpg

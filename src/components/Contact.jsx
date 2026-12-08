@@ -1,174 +1,96 @@
-import { motion, useInView } from "framer-motion"
-import { useEffect, useRef, useState } from "react"
-import { Mail, MapPin, Send, ArrowUpRight } from "lucide-react"
-import { usePostHog } from "posthog-js/react"
-import Reveal, { BlurIn } from "./Reveal"
+import { useState } from 'react'
+import { track } from '../lib/analytics'
+import { isEmail } from '../lib/effects'
+import { LINKS } from '../data'
 
-const inputClasses =
-  "w-full px-5 py-4 rounded-2xl bg-card border border-border text-foreground placeholder:text-muted-foreground/70 " +
-  "focus:outline-none focus:border-foreground/40 focus:ring-4 focus:ring-foreground/5 transition-all duration-300"
+const field = 'min-h-12 px-4 rounded-[14px] border bg-field text-fg text-base placeholder:text-mute focus:outline-none focus:border-fg'
 
-const Contact = () => {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: "-80px" })
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [statusMessage, setStatusMessage] = useState({ type: '', text: '' })
-  const posthog = usePostHog()
+export default function Contact() {
+  const [form, setForm] = useState({ name: '', email: '', message: '' })
+  const [tried, setTried] = useState(false)
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const badEmail = tried && !isEmail(form.email)
 
-  useEffect(() => {
-    if (statusMessage.text) {
-      const timer = setTimeout(() => setStatusMessage({ type: '', text: '' }), 3000)
-      return () => clearTimeout(timer)
-    }
-  }, [statusMessage])
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
+  const change = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+    if (status !== 'sending') setStatus('idle')
   }
 
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault()
-    setIsSubmitting(true)
-    setStatusMessage({ type: '', text: '' })
-
+    setTried(true)
+    if (!isEmail(form.email) || !form.name.trim() || !form.message.trim() || status === 'sending') return
+    const bot = e.currentTarget.botcheck.checked
+    setStatus('sending')
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
+          // Web3Forms keys are public by design; spam is limited by the botcheck trap below.
           access_key: '4b527ec4-85de-4cdd-8c87-1c9255de7f7e',
+          botcheck: bot,
           subject: 'New Portfolio Contact Form Submission',
-          name: formData.name,
-          email: formData.email,
-          message: formData.message
-        })
+          name: form.name.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+        }),
       })
-
-      if (response.ok) {
-        setStatusMessage({ type: 'success', text: 'Thank you! Your message has been sent.' })
-        setFormData({ name: '', email: '', message: '' })
-      } else {
-        setStatusMessage({ type: 'error', text: 'Failed to send. Please email me directly.' })
-      }
+      if (!res.ok) throw new Error(String(res.status))
+      setStatus('sent')
+      setForm({ name: '', email: '', message: '' })
+      setTried(false)
     } catch {
-      setStatusMessage({ type: 'error', text: 'Failed to send. Please email me directly.' })
-    } finally {
-      setIsSubmitting(false)
+      setStatus('error')
     }
   }
+
+  const social = (platform) => () => track('social_click', { platform })
 
   return (
-    <section id="contact" className="py-32 px-6" ref={ref}>
-      <div className="max-w-2xl mx-auto text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <p className="text-primary font-mono text-xs font-extrabold tracking-[0.2em] uppercase mb-5">
-            /Contact
-          </p>
-          <Reveal onScroll className="mb-5">
-            <h2 className="text-4xl md:text-6xl font-display font-extrabold uppercase tracking-[-0.04em]">
-              Let's work <span className="text-gradient">together.</span>
-            </h2>
-          </Reveal>
-          <BlurIn className="text-muted-foreground text-lg md:text-xl leading-relaxed mb-12 max-w-lg mx-auto">
-            Have a project in mind? Drop me a message &mdash; I usually reply within a day.
-          </BlurIn>
-        </motion.div>
+    <section id="contact" className="relative pt-28 md:pt-40 pb-10 px-5 md:px-10 flex flex-col justify-between min-h-[100dvh]">
+      <div className="grid gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20 items-start">
+        <div>
+          <p className="eyebrow mb-8"><b>04</b><i />Contact</p>
+          <h2 className="m-0 text-[48px] md:text-[96px] leading-[.92] tracking-[-0.05em] font-semibold">Let's build something <span className="text-mute">that ships.</span></h2>
+          <p className="mt-8 mb-0 max-w-[40ch] text-lg md:text-[19px] leading-[1.6] text-fg2">Have a project, a role or an idea? Send a message. I usually reply within a day.</p>
+          <a href={`mailto:${LINKS.email}`} onClick={() => track('contact_email_click')} className="mt-10 inline-block text-xl md:text-[28px] tracking-[-0.03em] border-b border-line2 pb-1 break-all">{LINKS.email} ↗</a>
+          <p className="mt-4 mb-0 font-mono text-xs uppercase text-mute">Pune, India · IST · Open to remote</p>
+        </div>
 
-        {/* Apple-style card form */}
-        <motion.form
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="glass rounded-3xl p-6 md:p-8 space-y-4 text-left shadow-[0_20px_60px_-30px_rgba(22,22,22,0.25)]"
-          onSubmit={handleSubmit}
-        >
-          {statusMessage.text && (
-            <div
-              className={`p-4 rounded-2xl text-sm ${
-                statusMessage.type === 'success'
-                  ? 'bg-green-600/10 text-green-700'
-                  : 'bg-red-600/10 text-red-700'
-              }`}
-            >
-              {statusMessage.text}
-            </div>
-          )}
-          <div className="grid md:grid-cols-2 gap-4">
-            <input
-              type="text"
-              name="name"
-              placeholder="Your name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              className={inputClasses}
-            />
-            <input
-              type="email"
-              name="email"
-              placeholder="Your email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              className={inputClasses}
-            />
+        <form onSubmit={submit} noValidate className="p-6 md:p-8 rounded-3xl bg-card flex flex-col gap-5" style={{ boxShadow: 'inset 0 0 0 1px var(--line)' }}>
+          {status === 'sent' && <p role="status" className="m-0 px-4 py-3.5 rounded-[14px] bg-pill text-[15px]">Thanks, your message is on its way. I'll reply within a day.</p>}
+          {status === 'error' && <p role="alert" className="m-0 px-4 py-3.5 rounded-[14px] bg-pill text-[15px]">That didn't send. Please email me directly at {LINKS.email}.</p>}
+          <div className="flex flex-col gap-2">
+            <label htmlFor="name" className="text-sm font-medium">Name</label>
+            <input id="name" name="name" autoComplete="name" maxLength={120} required value={form.name} onChange={change} placeholder="Your name" aria-invalid={tried && !form.name.trim()} className={`${field} ${tried && !form.name.trim() ? 'border-[#e5484d]' : 'border-line2'}`} />
           </div>
-          <textarea
-            name="message"
-            rows={5}
-            placeholder="Tell me about your project..."
-            value={formData.message}
-            onChange={handleChange}
-            required
-            className={`${inputClasses} resize-none`}
-          />
-          <div className="flex flex-col md:flex-row items-center gap-4 pt-1">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="group w-full md:w-auto px-8 py-3.5 bg-[#161616] text-white font-display font-semibold rounded-full
-                hover:bg-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-300
-                flex items-center justify-center gap-2 disabled:opacity-50 disabled:hover:scale-100"
-            >
-              <Send className="w-4 h-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              {isSubmitting ? 'Sending...' : 'Send Message'}
-            </button>
-            <a
-              href="mailto:nikhilsangale121@gmail.com"
-              onClick={() => posthog?.capture('contact_email_click')}
-              className="group w-full md:w-auto px-8 py-3.5 border border-border text-foreground font-display font-semibold rounded-full
-                hover:border-foreground/40 transition-all duration-300 flex items-center justify-center gap-2"
-            >
-              Email instead
-              <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="email" className="text-sm font-medium">Email</label>
+            <input id="email" name="email" type="email" autoComplete="email" maxLength={254} required value={form.email} onChange={change} placeholder="you@company.com" aria-invalid={badEmail} aria-describedby="email-msg" className={`${field} ${badEmail ? 'border-[#e5484d]' : 'border-line2'}`} />
+            <p id="email-msg" className={`m-0 text-[13px] ${badEmail ? 'text-[#e5484d]' : 'text-mute'}`}>{badEmail ? 'Enter an email like you@company.com so I can reply.' : 'Only used to reply to you.'}</p>
           </div>
-        </motion.form>
-
-        {/* Contact pills */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="mt-12 flex flex-wrap items-center justify-center gap-3 text-sm"
-        >
-          <span className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-card border border-border text-muted-foreground">
-            <Mail className="w-4 h-4 text-primary" />
-            nikhilsangale121@gmail.com
-          </span>
-          <span className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-card border border-border text-muted-foreground">
-            <MapPin className="w-4 h-4 text-primary" />
-            Pune, India
-          </span>
-        </motion.div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="message" className="text-sm font-medium">Message</label>
+            <textarea id="message" name="message" rows={5} maxLength={5000} required value={form.message} onChange={change} placeholder="What are you building?" aria-invalid={tried && !form.message.trim()} className={`${field} py-3.5 resize-none ${tried && !form.message.trim() ? 'border-[#e5484d]' : 'border-line2'}`} />
+          </div>
+          {/* Honeypot: hidden from people, bots tick it and Web3Forms drops the message. */}
+          <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+          <button type="submit" disabled={status === 'sending'} className="press min-h-[52px] rounded-full bg-fg text-inv font-medium disabled:opacity-60">
+            {status === 'sending' ? 'Sending…' : 'Send message'}
+          </button>
+        </form>
       </div>
+
+      <footer className="mt-24 pt-6 border-t border-line flex flex-wrap justify-between items-center gap-4 font-mono text-xs uppercase text-mute">
+        <span>© 2026 Nikhil Sangale</span>
+        <span className="flex gap-6">
+          <a href={LINKS.github} target="_blank" rel="noreferrer" onClick={social('github')} className="inline-block py-3 hover:text-fg">GitHub</a>
+          <a href={LINKS.linkedin} target="_blank" rel="noreferrer" onClick={social('linkedin')} className="inline-block py-3 hover:text-fg">LinkedIn</a>
+          <a href={`mailto:${LINKS.email}`} onClick={social('email')} className="inline-block py-3 hover:text-fg">Email</a>
+        </span>
+        <a href="#home" className="inline-block py-3 hover:text-fg">Back to top ↑</a>
+      </footer>
     </section>
   )
 }
-
-export default Contact

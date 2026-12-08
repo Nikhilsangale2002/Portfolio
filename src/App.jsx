@@ -1,16 +1,17 @@
 import { useEffect, useState, useCallback } from 'react'
 import Lenis from 'lenis'
 import './index.css'
-import Header from './components/Header'
+import Nav from './components/Nav'
+import Water from './components/Water'
 import Hero from './components/Hero'
+import Work from './components/Work'
+import Cases from './components/Cases'
+import Interlude from './components/Interlude'
+import Book from './components/Book'
 import About from './components/About'
-import Projects from './components/Projects'
-import Experience from './components/Experience'
 import Contact from './components/Contact'
-import Footer from './components/Footer'
-import ScrollProgress from './components/ScrollProgress'
-import ScrollMarquee from './components/ScrollMarquee'
 import HelloIntro from './components/HelloIntro'
+import { setLenis } from './lib/scroll'
 
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -24,14 +25,20 @@ function App() {
   const removeIntro = useCallback(() => setIntroGone(true), [])
 
   useEffect(() => {
+    // SVG backdrop-filter refraction only renders in Chromium.
+    if (navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium')) {
+      document.documentElement.classList.add('lens')
+    }
     if (prefersReducedMotion()) return
     const lenis = new Lenis({ anchors: true })
+    setLenis(lenis)
     let raf = requestAnimationFrame(function loop(time) {
       lenis.raf(time)
       raf = requestAnimationFrame(loop)
     })
     return () => {
       cancelAnimationFrame(raf)
+      setLenis(null)
       lenis.destroy()
     }
   }, [])
@@ -41,23 +48,19 @@ function App() {
       {!introGone && <HelloIntro onReveal={revealContent} onDone={removeIntro} />}
       {revealed && (
         <>
-          <ScrollProgress />
-          <Header />
-          <main>
+          <Nav />
+          <Water />
+          <main className="relative z-[1]">
             <Hero />
+            <Work />
+            <Cases />
+            <Interlude />
+            <Book />
             <About />
-            <ScrollMarquee text="Selected Work" />
-            <Projects />
-            <ScrollMarquee text="Experience" direction={-1} />
-            <Experience />
-            <ScrollMarquee text="Let's Talk" />
             <Contact />
           </main>
-          <Footer />
         </>
       )}
-      {/* Film-grain texture over the whole page */}
-      <div className="grain-overlay no-print" aria-hidden="true" />
     </div>
   )
 }
