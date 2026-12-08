@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OOu2VlwO1ijf7071UCNIezyRYAQhd8mLQmjJmcPv0uo=' https://*.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://*.posthog.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Sz97pEMkD1Yqjc4kV6H76+wlnK0PYn6Ks68kXwNHQlo=' https://*.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://*.posthog.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
     
     <!-- Optimized viewport for mobile devices -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
@@ -10,20 +10,19 @@
     <title>Nikhil • Portfolio</title>
     <link rel="icon" type="image/svg+xml" href="/Portfolio/favicon.svg" />
     <meta name="description" content="Nikhil Sangale – full stack and AI engineer. CareCaller, Bookmarked, Reclaim and more." />
-    <meta name="theme-color" content="#f8f8f8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0a0a0b" />
     <script>
-      // Apply the saved theme before first paint so dark mode never flashes white.
-      try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark' } catch (e) {}
+      // Dark by default (set on <html>); apply a saved light choice before first paint so it never flashes.
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light' } catch (e) {}
     </script>
     <!-- Mobile web app capable -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <script type="module" crossorigin src="/Portfolio/assets/index-CefrwaHB.js"></script>
-    <link rel="stylesheet" crossorigin href="/Portfolio/assets/index-CMdW0HUG.css">
+    <script type="module" crossorigin src="/Portfolio/assets/index-ChJlFsrm.js"></script>
+    <link rel="stylesheet" crossorigin href="/Portfolio/assets/index-CGLP8h_d.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"></div>
   </body>
 </html>
