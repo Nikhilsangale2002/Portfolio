@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  letterTilt, dropPhoto, pageState, pageFromProgress, isEmail, pad2, phonePose, canSend,
+  letterTilt, dropPhoto, pageState, pageFromProgress, isEmail, pad2, phonePose, canSend, wallColumns,
   TRAIL_SLOTS, TRAIL_GAP,
 } from './effects'
 import { readTheme, applyTheme } from './theme'
@@ -82,26 +82,26 @@ it('pad2 pads to two digits', () => {
 })
 
 describe('theme', () => {
-  it('defaults to light', () => {
-    expect(readTheme(store())).toBe('light')
-    expect(readTheme(store({ theme: 'garbage' }))).toBe('light')
+  it('defaults to dark', () => {
+    expect(readTheme(store())).toBe('dark')
+    expect(readTheme(store({ theme: 'garbage' }))).toBe('dark')
   })
-  it('reads a stored dark choice', () => {
-    expect(readTheme(store({ theme: 'dark' }))).toBe('dark')
+  it('reads a stored light choice', () => {
+    expect(readTheme(store({ theme: 'light' }))).toBe('light')
   })
   it('survives storage that throws', () => {
     const bad = { getItem: () => { throw new Error('x') }, setItem: () => { throw new Error('x') } }
-    expect(readTheme(bad)).toBe('light')
+    expect(readTheme(bad)).toBe('dark')
     const root = { dataset: {} }
-    expect(applyTheme('dark', root, bad)).toBe('dark')
-    expect(root.dataset.theme).toBe('dark')
+    expect(applyTheme('light', root, bad)).toBe('light')
+    expect(root.dataset.theme).toBe('light')
   })
   it('applies and stores the theme, coercing unknown values', () => {
     const s = store()
     const root = { dataset: {} }
     applyTheme('neon', root, s)
-    expect(root.dataset.theme).toBe('light')
-    expect(s.getItem('theme')).toBe('light')
+    expect(root.dataset.theme).toBe('dark')
+    expect(s.getItem('theme')).toBe('dark')
   })
 })
 
@@ -146,5 +146,30 @@ describe('canSend', () => {
   })
   it('blocks when the clock goes backwards', () => {
     expect(canSend(5000, 1000)).toBe(false)
+  })
+})
+
+describe('wallColumns', () => {
+  const shots = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
+  it('makes one column per count, each doubled for a seamless loop', () => {
+    const cols = wallColumns(shots, 5, 6)
+    expect(cols).toHaveLength(5)
+    for (const c of cols) {
+      expect(c.items).toHaveLength(12)
+      expect(c.items.slice(6)).toEqual(c.items.slice(0, 6))
+    }
+  })
+  it('alternates direction and varies speed so columns never move in step', () => {
+    const cols = wallColumns(shots, 4, 3)
+    expect(cols.map((c) => c.dir)).toEqual(['normal', 'reverse', 'normal', 'reverse'])
+    expect(new Set(cols.map((c) => c.dur)).size).toBe(4)
+  })
+  it('never puts the same shot twice in a row in a column', () => {
+    for (const c of wallColumns(shots, 5, 6)) {
+      for (let i = 1; i < 6; i++) expect(c.items[i]).not.toBe(c.items[i - 1])
+    }
+  })
+  it('returns nothing for no shots', () => {
+    expect(wallColumns([], 5, 6)).toEqual([])
   })
 })

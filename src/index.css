@@ -2,7 +2,7 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
-/* Theme tokens: white by default, dark is opt-in via <html data-theme="dark"> */
+/* Theme tokens: these are the light set; dark (the default, <html data-theme="dark"> in index.html) overrides them below */
 :root {
   --bg: #f8f8f8;
   --fg: #0a0a0a;
@@ -19,7 +19,8 @@
   --rim: rgba(255, 255, 255, .9);
   --pill: #e4e4e4;
   --scrim: rgba(248, 248, 248, .94);
-  --ray: rgba(255, 255, 255, .45);
+  --scrim2: rgba(248, 248, 248, .62);
+  --wall: .7;
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --ease-in-out: cubic-bezier(.77, 0, .175, 1);
   color-scheme: light;
@@ -41,7 +42,8 @@
   --rim: rgba(255, 255, 255, .22);
   --pill: rgba(255, 255, 255, .12);
   --scrim: rgba(10, 10, 11, .92);
-  --ray: rgba(255, 255, 255, .035);
+  --scrim2: rgba(10, 10, 11, .6);
+  --wall: .55;
   color-scheme: dark;
 }
 
@@ -106,36 +108,30 @@
 }
 .menu[data-open="false"] { opacity: 0; transform: translateY(-6px) scale(.97); visibility: hidden; }
 
-/* Hero stage. --mx/--my (cursor, -1..1) and --s (scroll away, 0..1) are written by Hero.jsx.
-   --sc halves everything on phones; --px/--py is where the phone sits (% of the hero). */
-.hs { --mx: 0; --my: 0; --s: 0; --sc: .5; --px: 50; --py: 50; }
-@media (min-width: 1024px) { .hs { --sc: 1; --px: 80; --py: 46; } }
-.hs-shift {
-  --lx: var(--lx0); --ly: var(--ly0);
-  left: calc(var(--lx) * 1%); top: calc(var(--ly) * 1%);
-  transform: translate(calc(var(--mx) * 34px * var(--d) + (var(--d) - 1) * var(--s) * 220px), calc(var(--my) * 26px * var(--d) - var(--s) * 120px * var(--d)));
-  transition: transform 700ms var(--ease-out);
+/* Hero wall. --mx/--my (cursor, -1..1) are written by Hero.jsx. The plane is a fixed 1900x1500
+   board tilted in 3D; --ws shrinks it on phones so they show the same five columns. */
+.hw { --mx: 0; --my: 0; --ws: .5; opacity: var(--wall); }
+@media (min-width: 768px) { .hw { --ws: .8; } }
+@media (min-width: 1280px) { .hw { --ws: 1.15; } }
+.hw-stage { position: absolute; left: 50%; top: 50%; width: 1900px; height: 1500px; margin: -750px 0 0 -950px; perspective: 1800px; }
+.hw-plane {
+  position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(42deg - var(--my) * 6deg)) rotateZ(calc(-16deg + var(--mx) * 5deg)) scale(var(--ws));
+  transition: transform 1200ms var(--ease-out);
 }
-@media (min-width: 1024px) { .hs-shift { --lx: var(--lx1); --ly: var(--ly1); } }
-.hs-phone {
-  left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); margin-left: -120px; margin-top: -260px;
-  transform: translate(calc(var(--mx) * 18px), calc(var(--my) * 14px + var(--s) * 180px)) rotateY(calc(var(--mx) * 10deg)) scale(var(--sc));
-  transition: transform 700ms var(--ease-out);
+.hw-col { display: flex; flex-direction: column; gap: 28px; animation: hw-loop linear infinite; }
+@keyframes hw-loop { to { transform: translateY(-50%) } }
+.hw-wash {
+  background: radial-gradient(ellipse 62% 58% at 30% 64%, var(--scrim) 0%, var(--scrim2) 50%, transparent 85%),
+    linear-gradient(180deg, var(--bg) 0%, transparent 20%, transparent 72%, var(--bg) 100%);
 }
-.hs-rays {
-  background: repeating-linear-gradient(100deg, transparent 0 46px, var(--ray) 46px 70px, transparent 70px 130px);
-  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 40%, #000 0%, transparent 75%);
-  mask-image: radial-gradient(ellipse 60% 55% at 50% 40%, #000 0%, transparent 75%);
-  animation: rays 14s ease-in-out infinite;
+/* phones: the copy fills the width, so the wash covers the whole lower half */
+@media (max-width: 767px) {
+  .hw-wash { background: radial-gradient(ellipse 120% 60% at 50% 70%, var(--scrim) 0%, var(--scrim2) 55%, transparent 90%), linear-gradient(180deg, var(--bg) 0%, transparent 18%, transparent 75%, var(--bg) 100%); }
 }
-.hs-burst { animation: burst 1100ms var(--ease-out) both; }
-/* screens start from the phone and fly out to their spot */
-@keyframes burst { from { opacity: 0; transform: translate(calc((var(--px) - var(--lx)) * 1vw), calc((var(--py) - var(--ly)) * 1svh)) scale(.6) rotate(0deg) } to { opacity: 1; transform: none } }
-.hs-bob { animation: bob 7s ease-in-out infinite; }
-.hs-rise { animation: rise 1100ms var(--ease-out) 150ms both; }
-@keyframes bob { 0%, 100% { transform: translateY(-8px) rotate(-1.5deg) } 50% { transform: translateY(8px) rotate(1.5deg) } }
-@keyframes rise { from { opacity: 0; transform: translateY(140px) rotateZ(-12deg) scale(.92) } to { opacity: 1; transform: none } }
-@keyframes rays { 0%, 100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+.hw-grain { animation: hw-grain 900ms steps(5) infinite; }
+@keyframes hw-grain { 0%, 100% { transform: translate(0, 0) } 20% { transform: translate(-8%, 4%) } 40% { transform: translate(6%, -6%) } 60% { transform: translate(-4%, 8%) } 80% { transform: translate(8%, 2%) } }
 @keyframes ping { 75%, 100% { transform: scale(2.2); opacity: 0 } }
 @keyframes trail-drop-a {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(.9) rotate(var(--r)) }

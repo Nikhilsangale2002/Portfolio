@@ -66,3 +66,16 @@ export function phonePose(progress, count) {
 // Contact form: one message per SEND_GAP. A clock that went backwards counts as too soon.
 export const SEND_GAP = 30000
 export const canSend = (last, now, gap = SEND_GAP) => now - last >= gap
+
+// Hero wall: `count` columns of `per` screens. Each column is doubled so translating it by -50%
+// loops seamlessly; neighbours run in opposite directions at different speeds.
+const WALL_SPEEDS = [70, 54, 82, 60, 76]
+export function wallColumns(shots, count, per) {
+  const n = shots.length
+  if (!n) return []
+  const step = n % 5 ? 5 : 1 // coprime with n, so a column never repeats a shot back to back
+  return Array.from({ length: count }, (_, k) => {
+    const items = Array.from({ length: per }, (_, j) => shots[(k * 3 + j * step) % n])
+    return { dur: WALL_SPEEDS[k % WALL_SPEEDS.length], dir: k % 2 ? 'reverse' : 'normal', items: items.concat(items) }
+  })
+}

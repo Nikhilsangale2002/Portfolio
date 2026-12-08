@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     
@@ -9,11 +9,10 @@
     <title>Nikhil • Portfolio</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="description" content="Nikhil Sangale – full stack and AI engineer. CareCaller, Bookmarked, Reclaim and more." />
-    <meta name="theme-color" content="#f8f8f8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0a0a0b" />
     <script>
-      // Apply the saved theme before first paint so dark mode never flashes white.
-      try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark' } catch (e) {}
+      // Dark by default (set on <html>); apply a saved light choice before first paint so it never flashes.
+      try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light' } catch (e) {}
     </script>
     <!-- Mobile web app capable -->
     <meta name="mobile-web-app-capable" content="yes" />
