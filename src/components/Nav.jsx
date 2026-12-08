@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { track } from '../lib/analytics'
 import { readTheme, applyTheme } from '../lib/theme'
-import resumePdf from '../assets/Nikhil_Sangale_9075910683.pdf'
 
 const link = 'px-3.5 py-2 rounded-full text-fg2 hover:text-fg transition-colors duration-150'
 
@@ -17,10 +15,10 @@ const Moon = () => (
   </svg>
 )
 
-const MENU = [['01', 'Work', '#work'], ['02', 'Projects', '#projects'], ['03', 'About', '#about']]
+const MENU = [['01', 'Work', '#/work'], ['02', 'Projects', '#/projects'], ['03', 'About', '#/about']]
 
 // Liquid glass bar: frosted everywhere, and in Chromium the #lens SVG filter bends the page behind it.
-export default function Nav() {
+export default function Nav({ page }) {
   const [theme, setTheme] = useState(readTheme)
   const dark = theme === 'dark'
   const [open, setOpen] = useState(false)
@@ -58,12 +56,12 @@ export default function Nav() {
         className="lg fixed top-3 left-3 right-3 md:top-4 md:left-6 md:right-6 z-50 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_1fr] items-center rounded-full py-1.5 pr-1.5 pl-4 md:pl-[18px]"
         style={{ background: 'var(--glass)', boxShadow: 'inset 0 1px 0 var(--rim), inset 0 0 0 1px var(--line), 0 12px 32px -16px var(--drop)' }}
       >
-        <a href="#home" className="py-2 text-[15px] font-semibold tracking-[-0.02em]">Nikhil Sangale</a>
+        <a href="#/" className="py-2 text-[15px] font-semibold tracking-[-0.02em]">Nikhil Sangale</a>
         <div className="hidden md:flex gap-1 text-[13px] font-medium">
-          <a href="#work" className={link}>Work</a>
-          <a href="#projects" className={link}>Projects</a>
-          <a href="#about" className={link}>About</a>
-          <a href={resumePdf} download="Nikhil_Sangale_Resume.pdf" onClick={() => track('resume_download')} className={link}>Resume</a>
+          {MENU.map(([, label, href]) => {
+            const here = href === `#/${page}`
+            return <a key={href} href={href} aria-current={here ? 'page' : undefined} className={`${link} ${here ? 'bg-pill !text-fg' : ''}`}>{label}</a>
+          })}
         </div>
         <div className="flex justify-end items-center gap-1.5">
           <button
@@ -75,7 +73,7 @@ export default function Nav() {
           >
             {dark ? <Sun /> : <Moon />}
           </button>
-          <a href="#contact" className="press hidden md:inline-flex px-[18px] py-[9px] rounded-full bg-pill text-[13px] font-medium">Contact</a>
+          <a href="#/contact" aria-current={page === 'contact' ? 'page' : undefined} className={`press hidden md:inline-flex px-[18px] py-[9px] rounded-full text-[13px] font-medium ${page === 'contact' ? 'bg-fg text-inv' : 'bg-pill'}`}>Contact</a>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
@@ -103,12 +101,7 @@ export default function Nav() {
             <span className="text-[30px] font-semibold tracking-[-0.035em]">{label}</span>
           </a>
         ))}
-        <a href={resumePdf} download="Nikhil_Sangale_Resume.pdf" onClick={() => { track('resume_download'); close() }} className="grid grid-cols-[36px_1fr_auto] items-baseline py-4 border-b border-line">
-          <span className="font-mono text-xs text-mute">04</span>
-          <span className="text-[30px] font-semibold tracking-[-0.035em]">Resume</span>
-          <span className="font-mono text-xs uppercase text-mute">PDF</span>
-        </a>
-        <a href="#contact" onClick={close} className="press mt-5 h-[52px] grid place-items-center rounded-full bg-fg text-inv font-medium">Contact</a>
+        <a href="#/contact" onClick={close} className="press mt-5 h-[52px] grid place-items-center rounded-full bg-fg text-inv font-medium">Contact</a>
       </div>
       </div>
     </>

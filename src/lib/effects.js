@@ -47,11 +47,22 @@ export function pageFromProgress(progress, count) {
   return clamp(Math.floor(clamp(progress, 0, 1) * count), 0, count - 1)
 }
 
-// Pour scroll: water depth in percent for a scroll progress (0..1); never fully empty.
-export function depthFromProgress(progress) {
-  return Math.round(4 + clamp(progress, 0, 1) * 90)
-}
 
 export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).trim())
 
 export const pad2 = (k) => String(k).padStart(2, '0')
+
+// Work scroll: one chapter per project, then a zoom chapter. Each chapter holds still, then the
+// phone makes a full turn into the next; `spin` counts turns and the screen swaps at the half
+// turn (back facing the viewer). The last project doesn't turn; the zoom chapter grows it instead.
+export function phonePose(progress, count) {
+  const u = clamp(progress, 0, 1) * (count + 1)
+  const k = Math.min(Math.floor(u), count - 1)
+  const t = clamp((u - k - 0.7) / 0.3, 0, 1)
+  const spin = k + (k < count - 1 ? t * t * (3 - 2 * t) : 0)
+  return { shown: Math.round(spin), spin, zoom: clamp(u - count, 0, 1) }
+}
+
+// Contact form: one message per SEND_GAP. A clock that went backwards counts as too soon.
+export const SEND_GAP = 30000
+export const canSend = (last, now, gap = SEND_GAP) => now - last >= gap

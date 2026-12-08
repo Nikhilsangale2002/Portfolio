@@ -15,15 +15,11 @@
   --inv: #f8f8f8;
   --gutter: rgba(0, 0, 0, .08);
   --drop: rgba(0, 0, 0, .18);
-  --water: rgba(40, 80, 140, .07);
-  --water2: rgba(40, 80, 140, .03);
-  --crest: rgba(20, 40, 80, .28);
   --glass: rgba(255, 255, 255, .6);
   --rim: rgba(255, 255, 255, .9);
   --pill: #e4e4e4;
   --scrim: rgba(248, 248, 248, .94);
-  --scrim2: rgba(248, 248, 248, .62);
-  --wall-op: .7;
+  --ray: rgba(255, 255, 255, .45);
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --ease-in-out: cubic-bezier(.77, 0, .175, 1);
   color-scheme: light;
@@ -41,15 +37,11 @@
   --inv: #0a0a0b;
   --gutter: rgba(0, 0, 0, .45);
   --drop: rgba(0, 0, 0, .9);
-  --water: rgba(208, 222, 240, .09);
-  --water2: rgba(208, 222, 240, .04);
-  --crest: rgba(236, 242, 255, .32);
   --glass: rgba(255, 255, 255, .06);
   --rim: rgba(255, 255, 255, .22);
   --pill: rgba(255, 255, 255, .12);
   --scrim: rgba(10, 10, 11, .92);
-  --scrim2: rgba(10, 10, 11, .6);
-  --wall-op: .55;
+  --ray: rgba(255, 255, 255, .035);
   color-scheme: dark;
 }
 
@@ -64,7 +56,7 @@
     min-height: 100vh;
     background: var(--bg);
     color: var(--fg);
-    font-family: 'Geist', system-ui, sans-serif;
+    font-family: 'Geist Variable', system-ui, sans-serif;
     letter-spacing: -0.011em;
   }
   img { max-width: 100%; display: block; user-select: none; -webkit-user-drag: none; }
@@ -114,12 +106,36 @@
 }
 .menu[data-open="false"] { opacity: 0; transform: translateY(-6px) scale(.97); visibility: hidden; }
 
-/* Hero wall stops drifting while offscreen. */
-.paused * { animation-play-state: paused !important; }
-
-@keyframes drift-up { from { transform: translateY(0) } to { transform: translateY(-50%) } }
-@keyframes drift-down { from { transform: translateY(-50%) } to { transform: translateY(0) } }
-@keyframes wave { to { transform: translateX(-50%) } }
+/* Hero stage. --mx/--my (cursor, -1..1) and --s (scroll away, 0..1) are written by Hero.jsx.
+   --sc halves everything on phones; --px/--py is where the phone sits (% of the hero). */
+.hs { --mx: 0; --my: 0; --s: 0; --sc: .5; --px: 50; --py: 33; }
+@media (min-width: 1024px) { .hs { --sc: 1; --px: 80; --py: 46; } }
+.hs-shift {
+  --lx: var(--lx0); --ly: var(--ly0);
+  left: calc(var(--lx) * 1%); top: calc(var(--ly) * 1%);
+  transform: translate(calc(var(--mx) * 34px * var(--d) + (var(--d) - 1) * var(--s) * 220px), calc(var(--my) * 26px * var(--d) - var(--s) * 120px * var(--d)));
+  transition: transform 700ms var(--ease-out);
+}
+@media (min-width: 1024px) { .hs-shift { --lx: var(--lx1); --ly: var(--ly1); } }
+.hs-phone {
+  left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); margin-left: -120px; margin-top: -260px;
+  transform: translate(calc(var(--mx) * 18px), calc(var(--my) * 14px + var(--s) * 180px)) rotateY(calc(var(--mx) * 10deg)) scale(var(--sc));
+  transition: transform 700ms var(--ease-out);
+}
+.hs-rays {
+  background: repeating-linear-gradient(100deg, transparent 0 46px, var(--ray) 46px 70px, transparent 70px 130px);
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 40%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 40%, #000 0%, transparent 75%);
+  animation: rays 14s ease-in-out infinite;
+}
+.hs-burst { animation: burst 1100ms var(--ease-out) both; }
+/* screens start from the phone and fly out to their spot */
+@keyframes burst { from { opacity: 0; transform: translate(calc((var(--px) - var(--lx)) * 1vw), calc((var(--py) - var(--ly)) * 1svh)) scale(.6) rotate(0deg) } to { opacity: 1; transform: none } }
+.hs-bob { animation: bob 7s ease-in-out infinite; }
+.hs-rise { animation: rise 1100ms var(--ease-out) 150ms both; }
+@keyframes bob { 0%, 100% { transform: translateY(-8px) rotate(-1.5deg) } 50% { transform: translateY(8px) rotate(1.5deg) } }
+@keyframes rise { from { opacity: 0; transform: translateY(140px) rotateZ(-12deg) scale(.92) } to { opacity: 1; transform: none } }
+@keyframes rays { 0%, 100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
 @keyframes ping { 75%, 100% { transform: scale(2.2); opacity: 0 } }
 @keyframes trail-drop-a {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(.9) rotate(var(--r)) }
@@ -166,3 +182,12 @@ html.lenis, html.lenis body { height: auto; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Work scroll: --spin (turns), --zoom (0..1), --k (zoom scale), --u (chapter position) come from WorkScroll.jsx. */
+.ws { --mx: 0; --my: 0; --u: 0; --spin: 0; --zoom: 0; --k: 0; --base: 1; --off: 0px; }
+.ws { --sc: .5; }
+@media (min-width: 1024px) { .ws { --sc: 1; } }
+.ws-deb { width: calc(var(--w) * var(--sc)); }
+.ws-phone { transform: translateY(calc(var(--off) * (1 - var(--zoom)))) scale(calc(var(--base) * (1 + var(--zoom) * var(--k)))); transition: transform 500ms var(--ease-out); }
+.ws-turn { transform: rotateY(calc(var(--spin) * -360deg + var(--mx) * 14deg * (1 - var(--zoom)))) rotateX(calc(var(--my) * -10deg * (1 - var(--zoom)))); transition: transform 500ms var(--ease-out); }
+

@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { track } from '../lib/analytics'
-import { isEmail } from '../lib/effects'
+import { isEmail, canSend } from '../lib/effects'
 import { LINKS } from '../data'
+import Footer from './Footer'
 
 const field = 'min-h-12 px-4 rounded-[14px] border bg-field text-fg text-base placeholder:text-mute focus:outline-none focus:border-fg'
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [tried, setTried] = useState(false)
-  const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error | wait
+  const lastSent = useRef(-Infinity)
   const badEmail = tried && !isEmail(form.email)
 
   const change = (e) => {
@@ -20,7 +22,9 @@ export default function Contact() {
     e.preventDefault()
     setTried(true)
     if (!isEmail(form.email) || !form.name.trim() || !form.message.trim() || status === 'sending') return
+    if (!canSend(lastSent.current, Date.now())) return setStatus('wait')
     const bot = e.currentTarget.botcheck.checked
+    lastSent.current = Date.now() // set before the request so a double tap or a failed try can't skip the wait
     setStatus('sending')
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
@@ -45,8 +49,6 @@ export default function Contact() {
     }
   }
 
-  const social = (platform) => () => track('social_click', { platform })
-
   return (
     <section id="contact" className="relative pt-28 md:pt-40 pb-10 px-5 md:px-10 flex flex-col justify-between min-h-[100dvh]">
       <div className="grid gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20 items-start">
@@ -60,6 +62,7 @@ export default function Contact() {
 
         <form onSubmit={submit} noValidate className="p-6 md:p-8 rounded-3xl bg-card flex flex-col gap-5" style={{ boxShadow: 'inset 0 0 0 1px var(--line)' }}>
           {status === 'sent' && <p role="status" className="m-0 px-4 py-3.5 rounded-[14px] bg-pill text-[15px]">Thanks, your message is on its way. I'll reply within a day.</p>}
+          {status === 'wait' && <p role="status" className="m-0 px-4 py-3.5 rounded-[14px] bg-pill text-[15px]">Give it a few seconds before sending another message.</p>}
           {status === 'error' && <p role="alert" className="m-0 px-4 py-3.5 rounded-[14px] bg-pill text-[15px]">That didn't send. Please email me directly at {LINKS.email}.</p>}
           <div className="flex flex-col gap-2">
             <label htmlFor="name" className="text-sm font-medium">Name</label>
@@ -82,15 +85,7 @@ export default function Contact() {
         </form>
       </div>
 
-      <footer className="mt-24 pt-6 border-t border-line flex flex-wrap justify-between items-center gap-4 font-mono text-xs uppercase text-mute">
-        <span>© 2026 Nikhil Sangale</span>
-        <span className="flex gap-6">
-          <a href={LINKS.github} target="_blank" rel="noreferrer" onClick={social('github')} className="inline-block py-3 hover:text-fg">GitHub</a>
-          <a href={LINKS.linkedin} target="_blank" rel="noreferrer" onClick={social('linkedin')} className="inline-block py-3 hover:text-fg">LinkedIn</a>
-          <a href={`mailto:${LINKS.email}`} onClick={social('email')} className="inline-block py-3 hover:text-fg">Email</a>
-        </span>
-        <a href="#home" className="inline-block py-3 hover:text-fg">Back to top ↑</a>
-      </footer>
+      <Footer className="mt-24" />
     </section>
   )
 }

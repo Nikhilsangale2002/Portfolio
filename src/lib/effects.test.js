@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  letterTilt, dropPhoto, pageState, pageFromProgress, depthFromProgress, isEmail, pad2,
+  letterTilt, dropPhoto, pageState, pageFromProgress, isEmail, pad2, phonePose, canSend,
   TRAIL_SLOTS, TRAIL_GAP,
 } from './effects'
 import { readTheme, applyTheme } from './theme'
@@ -71,14 +71,6 @@ describe('book flip', () => {
   })
 })
 
-describe('depthFromProgress', () => {
-  it('starts shallow and nearly fills', () => {
-    expect(depthFromProgress(0)).toBe(4)
-    expect(depthFromProgress(1)).toBe(94)
-    expect(depthFromProgress(2)).toBe(94)
-  })
-})
-
 describe('isEmail', () => {
   it.each(['you@company.com', ' a@b.co '])('accepts %s', (v) => expect(isEmail(v)).toBe(true))
   it.each(['', 'you@', 'you@company', 'a b@c.com', '@c.com'])('rejects %s', (v) => expect(isEmail(v)).toBe(false))
@@ -110,5 +102,49 @@ describe('theme', () => {
     applyTheme('neon', root, s)
     expect(root.dataset.theme).toBe('light')
     expect(s.getItem('theme')).toBe('light')
+  })
+})
+
+describe('phonePose', () => {
+  it('starts on the first project, facing front, not zoomed', () => {
+    expect(phonePose(0, 3)).toEqual({ shown: 0, spin: 0, zoom: 0 })
+  })
+  it('holds still through most of a chapter', () => {
+    expect(phonePose(0.6 / 4, 3)).toEqual({ shown: 0, spin: 0, zoom: 0 })
+  })
+  it('swaps the screen halfway through the turn, while the back faces the viewer', () => {
+    const before = phonePose(0.84 / 4, 3)
+    const after = phonePose(0.86 / 4, 3)
+    expect(before.shown).toBe(0)
+    expect(after.shown).toBe(1)
+    expect(before.spin).toBeLessThan(0.5)
+    expect(after.spin).toBeGreaterThan(0.5)
+  })
+  it('turns continuously across a chapter boundary', () => {
+    expect(phonePose(0.9999 / 4, 3).spin).toBeCloseTo(phonePose(1 / 4, 3).spin, 3)
+  })
+  it('does not turn on the last project; the zoom takes over', () => {
+    expect(phonePose(2.9 / 4, 3)).toEqual({ shown: 2, spin: 2, zoom: 0 })
+    expect(phonePose(3.5 / 4, 3)).toEqual({ shown: 2, spin: 2, zoom: 0.5 })
+    expect(phonePose(1, 3)).toEqual({ shown: 2, spin: 2, zoom: 1 })
+  })
+  it('clamps out-of-range and NaN progress', () => {
+    expect(phonePose(-1, 3)).toEqual(phonePose(0, 3))
+    expect(phonePose(2, 3)).toEqual(phonePose(1, 3))
+    expect(phonePose(NaN, 3)).toEqual(phonePose(0, 3))
+  })
+})
+
+describe('canSend', () => {
+  it('allows the first message and one after the gap', () => {
+    expect(canSend(-Infinity, 1000)).toBe(true)
+    expect(canSend(1000, 1000 + 30000)).toBe(true)
+  })
+  it('blocks a second message inside the gap', () => {
+    expect(canSend(1000, 1000 + 29999)).toBe(false)
+    expect(canSend(1000, 1000)).toBe(false)
+  })
+  it('blocks when the clock goes backwards', () => {
+    expect(canSend(5000, 1000)).toBe(false)
   })
 })

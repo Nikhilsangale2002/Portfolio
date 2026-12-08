@@ -2,12 +2,15 @@ import { useState } from 'react'
 import { dropPhoto } from '../lib/effects'
 import { TRAIL_PHOTOS, CC_SCREENS } from '../data'
 
-const fine = () => matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches
+const motionOk = () => !matchMedia('(prefers-reduced-motion: reduce)').matches
+const touch = () => matchMedia('(pointer: coarse)').matches
 
-// Photo trail: real product screens drop behind the cursor. Touch screens get a quiet static strip.
+// Photo trail: real product screens drop behind the cursor, or behind a finger (drag sideways or tap;
+// up and down still scrolls the page). Phones get smaller screens. Reduced motion gets a still strip.
 export default function Interlude() {
   const [trail, setTrail] = useState({ slots: [], n: 0, last: null })
-  const [canTrail] = useState(fine)
+  const [canTrail] = useState(motionOk)
+  const [onTouch] = useState(touch)
 
   const move = (e) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -18,7 +21,8 @@ export default function Interlude() {
   return (
     <section
       onPointerMove={canTrail ? move : undefined}
-      className="relative min-h-[70vh] md:min-h-[900px] overflow-hidden py-20 md:py-24 px-5 md:px-10 flex flex-col justify-between gap-10 border-y border-line"
+      onPointerDown={canTrail ? move : undefined}
+      className="relative min-h-[70vh] md:min-h-[900px] touch-pan-y overflow-hidden py-20 md:py-24 px-5 md:px-10 flex flex-col justify-between gap-10 border-y border-line"
     >
       {trail.slots.map((d) => (
         <img
@@ -26,7 +30,7 @@ export default function Interlude() {
           src={d.src}
           alt=""
           aria-hidden="true"
-          className="absolute w-[220px] rounded-xl pointer-events-none opacity-0"
+          className="absolute w-[120px] md:w-[220px] rounded-xl pointer-events-none opacity-0"
           style={{
             left: d.x, top: d.y, zIndex: (d.id % 9000) + 1, '--r': `${d.rot}deg`,
             animation: `${d.anim} 1500ms var(--ease-out) forwards`,
@@ -44,7 +48,7 @@ export default function Interlude() {
           {CC_SCREENS.slice(1, 7).map((s) => <img key={s.alt} src={s.src} alt="" loading="lazy" className="h-56 w-auto rounded-2xl" />)}
         </div>
       )}
-      <p className="relative m-0 font-mono text-xs uppercase text-mute md:text-right">{canTrail ? 'Move your cursor through here' : 'Real CareCaller screens'}</p>
+      <p className="relative m-0 font-mono text-xs uppercase text-mute md:text-right">{!canTrail ? 'Real CareCaller screens' : onTouch ? 'Drag your finger through here' : 'Move your cursor through here'}</p>
     </section>
   )
 }

@@ -46,28 +46,7 @@ export const LINKS = {
 }
 
 
-// kind sets the tile shape in the hero wall: phone screen, web page or square photo
-const P = (src) => ({ src, kind: 'phone' })
-const W = (src) => ({ src, kind: 'web' })
-const S = (src) => ({ src, kind: 'sq' })
-export const WALL = [
-  [P(ccLive), W(bkBook), S(rcResold), P(ccHistory)],
-  [W(bkLanding), P(ccStore1), W(rcCover), W(bkMyBooks)],
-  [P(rcPhone1), W(bkExplore), P(ccConversation), S(rcRepaired)],
-  [W(ccAdmin), P(ccHome), W(bkAuthor), P(rcPhone2)],
-  [P(ccRoutines), S(rcRecycled), W(bkHome), P(ccCall)],
-  [W(bkLanding), P(ccStore3), W(ccAdmin), W(bkBook)],
-  [P(ccConversation), W(rcCover), P(ccLive), W(bkExplore)],
-  [W(bkMyBooks), P(rcPhone1), P(ccHistory), S(rcResold)],
-]
-
 export const TRAIL_PHOTOS = [ccLive, bkLanding, ccHome, bkBook, ccStore1, bkHome, ccHistory, bkExplore, ccRoutines, bkAuthor, ccConversation, rcPhone2]
-
-export const LATEST = [
-  { date: 'Dec 1', title: 'Trial conversion and notification preferences', src: ccHome },
-  { date: 'Nov 30', title: 'Consent and data controls', src: ccHistory },
-  { date: 'Nov 27', title: 'Post-call feedback', src: ccConversation },
-]
 
 export const CC_SCREENS = [
   { src: ccStore1, alt: 'App Store: Talk it out. Any hour.' },
@@ -122,7 +101,7 @@ export const BOOK = [
   { title: 'HireLens', sub: 'AI recruitment platform', year: '2025', overview: 'Automates hiring from resume parsing to a secure, anti-cheat AI interview, cutting total hiring time by 70%.', points: ['Gemini resume parsing, candidate scoring and interview question generation.', 'Anti-cheat interviews: device fingerprinting, tab-switch detection, session checks.', 'Flask + JWT + Redis token bucket; Docker and Nginx on AWS EC2 at 99.9% uptime.'], tags: 'Next.js · Flask · Docker · MySQL · Redis', link: 'https://github.com/Nikhilsangale2002/Hirelens' },
   { title: 'ScrapeMind AI', sub: 'Universal AI scraper engine', year: '2025', overview: 'A Chrome extension and FastAPI backend that extracts structured product data from 500+ stores, with an AI fallback.', points: ['Manifest V3 extension with Gemini at 85%+ extraction confidence.', 'Token bucket and sliding window limits per user and endpoint.', 'RabbitMQ with dead-letter retries; 40+ Prometheus metrics; zero-downtime deploys.'], tags: 'FastAPI · Gemini · RabbitMQ · Prometheus', link: 'https://github.com/Nikhilsangale2002/ScraperMind-AI' },
   { title: 'ATS Resume Scoring', sub: 'Offline AI/NLP scoring system', year: '2025', overview: 'Scores resumes against job descriptions with local AI only: no API keys, fully offline, under 3 seconds per resume.', points: ['7-category weighted engine, from skills to semantic match.', 'PDF/DOCX parsing with fallbacks, spaCy skills, Sentence Transformers.', 'JWT, Redis sliding window, Celery workers; 100+ requests a minute.'], tags: 'FastAPI · Next.js · spaCy · Redis', link: 'https://github.com/Nikhilsangale2002/Resume_ATS_System' },
-  { title: 'Portfolio', sub: 'This website', year: '2026', overview: 'The site you are reading: water that fills as you scroll, letters that follow you, screens that fall, and this book.', points: ['React + Vite, Tailwind, Framer Motion, Lenis smooth scroll.', 'Liquid glass nav with an SVG lens filter.', 'PostHog analytics on resume, project and contact clicks.'], tags: 'React · Vite · Framer Motion · PostHog', link: 'https://github.com/Nikhilsangale2002/Portfolio' },
+  { title: 'Portfolio', sub: 'This website', year: '2026', overview: 'The site you are reading: letters that follow you, screens that fall, a phone that turns as you scroll, and this book.', points: ['React + Vite, Tailwind, Framer Motion, Lenis smooth scroll.', 'Liquid glass nav with an SVG lens filter.', 'PostHog analytics on project and contact clicks.'], tags: 'React · Vite · Framer Motion · PostHog', link: 'https://github.com/Nikhilsangale2002/Portfolio' },
 ]
 
 export const SKILLS = [
