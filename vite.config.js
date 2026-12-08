@@ -32,5 +32,7 @@ export default defineConfig({
   // The default worker pool crashes on this Windows setup ('reading config'); vmThreads runs.
   test: { pool: 'vmThreads' },
   // Use repository name as base for GitHub Pages
-  base: '/Portfolio/'
+  base: '/Portfolio/',
+  // fonts must stay separate files: font-src 'self' blocks data: URIs
+  build: { assetsInlineLimit: 0 }
 })
