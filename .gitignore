@@ -39,6 +39,11 @@ dist-ssr
 .agents/
 .kiro/
 .qoder/
+.gemini/
+.github/code-review-graph.instruction.md
+.opencode.json
+.windsurfrules
+QODER.md
 .cursor/
 .cursorrules
 .mcp.json
