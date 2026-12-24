@@ -23,7 +23,8 @@ HelloIntro (hello / नमस्ते, skipped for reduced motion)
 └─ Nav (liquid-glass bar, current page highlighted, theme toggle; on phones a Menu button opens a panel)
    main (one page at a time, src/App.jsx)
    ├─ Home      Hero (tilted wall of app screens leaning toward the cursor,
-   │            follow-the-cursor name) + Interlude (photo trail, static strip on touch) + Footer
+   │            follow-the-cursor name) + Reel (16:9 showreel, muted autoplay in view)
+   │            + Interlude (photo trail, static strip on touch) + Footer
    ├─ Work      WorkScroll (pinned 3D phone: one chapter per project, then a zoom) + Cases + Footer
    ├─ Projects  Book (side projects as a book; each scroll turns a page, list on mobile) + Footer
    ├─ About     photo, stats, skills + Footer
@@ -35,6 +36,7 @@ HelloIntro (hello / नमस्ते, skipped for reduced motion)
 - `src/data.js`: all copy, links, images, projects and skills. Edit content here.
 - `src/lib/effects.js`: pure helpers behind the effects (tilt, trail, page flip, `phonePose` for the Work scroll, email check), tested in `effects.test.js`.
 - `src/lib/route.js`: `pageFromHash`, the hash router (tested in `route.test.js`).
+- `src/lib/reel.js`: `playInView`, plays the showreel only while it is on screen (tested in `reel.test.js`).
 - `src/lib/theme.js`: dark by default, light on request, stored in `localStorage` under `theme`. `index.html` starts dark and applies a saved light choice before first paint.
 - `src/lib/scroll.js`: smooth scroll through Lenis.
 - `src/lib/analytics.js`: `track(event, props)`, queues clicks until PostHog has loaded.
@@ -42,7 +44,7 @@ HelloIntro (hello / नमस्ते, skipped for reduced motion)
 
 ## Motion and accessibility
 
-- Reduced motion turns off the intro, Lenis, the follow text, the photo trail and the hero wall's drift and tilt; the Work page becomes a plain list.
+- Reduced motion turns off the showreel's autoplay, the intro, Lenis, the follow text, the photo trail and the hero wall's drift and tilt; the Work page becomes a plain list.
 - The hero wall shows at every width (scaled down on phones). The Work scroll only shows from the `lg` breakpoint up; below it Work is a stacked list.
 - Touch: the Interlude photo trail follows a dragging finger (smaller screenshots); reduced motion gets a static strip.
 - The SVG lens refraction on the nav only runs in Chromium; other browsers get a plain blur.

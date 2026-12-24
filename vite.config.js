@@ -9,7 +9,8 @@ const csp = {
   name: 'csp',
   apply: 'build',
   transformIndexHtml(html) {
-    const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`)
+    // browsers hash the script with LF line endings, whatever the file uses
+    const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1].replace(/\r\n/g, '\n')).digest('base64')}'`)
     const policy = [
       "default-src 'self'",
       `script-src 'self' ${inline.join(' ')} https://*.posthog.com`,

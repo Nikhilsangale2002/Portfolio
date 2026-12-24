@@ -38,6 +38,7 @@ dist-ssr
 .claude/
 .agents/
 .kiro/
+.qoder/
 .cursor/
 .cursorrules
 .mcp.json

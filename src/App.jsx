@@ -3,6 +3,7 @@ import Lenis from 'lenis'
 import './index.css'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
+import Reel from './components/Reel'
 import WorkScroll from './components/WorkScroll'
 import Cases from './components/Cases'
 import Interlude from './components/Interlude'
@@ -19,7 +20,7 @@ const prefersReducedMotion = () =>
 
 const foot = <Footer className="mx-5 md:mx-10 mb-10" />
 const PAGES = {
-  home: () => <><Hero /><Interlude />{foot}</>,
+  home: () => <><Hero /><Reel /><Interlude />{foot}</>,
   work: () => <><WorkScroll /><Cases />{foot}</>,
   projects: () => <><div className="pt-16"><Book /></div>{foot}</>,
   about: () => <><div className="pt-16"><About /></div>{foot}</>,
