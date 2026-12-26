@@ -55,14 +55,14 @@ function Browser({ host, pages, label, scroll }) {
   )
 }
 
-function Company({ icon, name, dates, className = '' }) {
+function Company({ icon, name, role, dates, className = '' }) {
   return (
     <header className={`pb-8 flex flex-wrap justify-between items-end gap-6 ${className}`}>
       <div className="flex items-center gap-4">
         <img src={icon} alt="" loading="lazy" className="w-14 h-14 rounded-2xl" />
         <div>
           <h3 className="m-0 text-[32px] tracking-[-0.03em] font-semibold">{name}</h3>
-          <p className="m-0 text-mute">Software Engineer</p>
+          <p className="m-0 text-mute">{role}</p>
         </div>
       </div>
       <p className="m-0 font-mono text-sm text-mute">{dates}</p>
@@ -93,14 +93,14 @@ export default function Cases() {
         <span className="font-serif font-normal text-fg2">The architecture, the screens and the numbers behind each one.</span>
       </h2>
 
-      <Company icon={img.ccIcon} name="CareCaller" dates="Jun 2026 — Present · Remote" className="mt-24 md:mt-28" />
+      <Company icon={img.ccIcon} name="CareCaller" role="Software Engineer, Lead Developer" dates="Jun 2026 — Present · Remote" className="mt-24 md:mt-28" />
       <article className="border-t border-line pt-14">
         <div className={split}>
           <ProductHead n="01" name="CareCaller" sub="AI voice companion · iPhone and Android">
             <Ext href={LINKS.ccAppStore}>App Store</Ext>
             <Ext href={LINKS.ccSite}>carecaller.in</Ext>
           </ProductHead>
-          <p className={intro}>A warm AI companion you can call and actually talk to, out loud and in real time. Flutter app ⇄ Go relay ⇄ Gemini Live ⇄ FastAPI, deployed with Docker Compose behind Nginx and Cloudflare. Redesigned end to end in an iOS 26 Liquid Glass look on both platforms.</p>
+          <p className={intro}>CareCaller is an app for calling an AI companion and talking out loud, like a normal phone call. I lead development on it, from the Flutter app and the Go voice relay to the FastAPI backend and the servers it runs on.</p>
         </div>
 
         <div className="mt-[72px] flex flex-wrap justify-between items-end gap-4">
@@ -127,7 +127,7 @@ export default function Cases() {
           <figure className="m-0">
             <img src={img.ccAdmin} alt="CareCaller admin console" loading="lazy" className="w-full rounded-2xl" style={{ boxShadow: '0 0 0 1px var(--line)' }} />
             <figcaption className="mt-3 font-mono text-xs text-mute">Admin console: users, talk time, call health, campaigns</figcaption>
-            <p className="mt-8 mb-0 font-mono text-[13px] leading-[1.9] text-mute">Go (Fiber) · FastAPI · Gemini Live · Vertex AI · Flutter · Postgres · Redis · AWS · Cloudflare · Docker · Prometheus · Grafana · Sentry · Razorpay · Apple IAP</p>
+            <p className="mt-8 mb-0 font-mono text-[13px] leading-[1.9] text-mute">Go (Fiber) · FastAPI · Gemini Live · Vertex AI · Flutter · WebRTC · Postgres · pgvector · Redis · AWS · Cloudflare · Docker · Prometheus · Grafana · Sentry · Razorpay · Apple IAP</p>
           </figure>
           <Numbered items={CC_POINTS} />
         </div>
@@ -136,7 +136,7 @@ export default function Cases() {
       <article className="mt-28 border-t border-line pt-14">
         <div className={split}>
           <ProductHead n="02" name="Bookmarked" sub="Reading platform · Web · In development" />
-          <p className={intro}>Your reading life, beautifully kept. Find any book by title, author or ISBN, track every page, keep a yearly goal, talk a book through with readers and an AI companion, and see which stories made it to the screen. Black and white, with colour only from the covers.</p>
+          <p className={intro}>Bookmarked is a site for people who read a lot. You can look up a book, track your progress, write reviews, join clubs and ask an AI assistant about books.</p>
         </div>
         <div className="mt-14 max-w-[1120px]">
           <Browser host="bookmarked" pages={BK_PAGES} label="Bookmarked" />
@@ -144,7 +144,7 @@ export default function Cases() {
         <Numbered items={BK_POINTS} className="mt-14 ml-auto max-w-[780px]" />
       </article>
 
-      <Company icon={img.rcIcon} name="Alhat Holdings" dates="Jan 2025 — Jun 2026 · Remote" className="mt-40" />
+      <Company icon={img.rcIcon} name="Alhat Holdings" role="Full Stack Engineer" dates="Jan 2025 — Jun 2026 · Remote" className="mt-40" />
       <article className={`border-t border-line pt-14 ${split}`}>
         <div>
           <ProductHead n="01" name="Reclaim" sub="Agentic recommerce for fashion · Web, iPhone, Android, Chrome">
@@ -159,7 +159,7 @@ export default function Cases() {
           </div>
         </div>
         <div>
-          <p className={intro}>An AI-powered platform that makes resale and recycling simple: AI image analysis, a digital closet, donation pickups and a rewards ecosystem.</p>
+          <p className={intro}>Reclaim helps people resell, donate or recycle clothes they no longer wear. You photograph an item and the AI reads its details from the pictures. I worked on the APIs, the web frontend, the Chrome extension and the deployment.</p>
           <Numbered items={RC_POINTS} className="mt-10" />
           <p className="mt-8 mb-0 font-mono text-[13px] leading-[1.9] text-mute">Flask · React · Gemini Vision · MySQL · Redis · Docker · Nginx · AWS · Chrome Extension</p>
         </div>

@@ -2,6 +2,10 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
+/* Book flip: needs a window tall enough for its longest page, and goes compact below 960px. */
+@custom-variant book (@media ((min-width: 1024px) and (min-height: 670px)) or ((min-width: 1280px) and (min-height: 640px)));
+@custom-variant short (@media (min-width: 1024px) and (max-height: 959px));
+
 /* Theme tokens: these are the light set; dark (the default, <html data-theme="dark"> in index.html) overrides them below */
 :root {
   --bg: #f8f8f8;

@@ -1,7 +1,7 @@
 import photo from '../assets/NIKHIL.webp'
 import { SKILLS } from '../data'
 
-const STATS = [['2+', 'Years shipping'], ['10+', 'Projects'], ['25+', 'Technologies']]
+const STATS = [['2', 'Years shipping'], ['10+', 'Projects'], ['25+', 'Technologies']]
 
 export default function About() {
   return (
@@ -16,8 +16,8 @@ export default function About() {
           <h2 className="m-0 text-[34px] md:text-[64px] leading-[1.02] tracking-[-0.04em] font-semibold">
             I design and ship full-stack products, <span className="text-mute">from API architecture to production AI.</span>
           </h2>
-          <p className="mt-10 mb-0 max-w-[58ch] text-lg md:text-[19px] leading-[1.6] text-fg2">Full Stack Developer and AI/GenAI Engineer with 2+ years building scalable web apps and production AI features: LLM integration, RAG pipelines and real-time voice systems.</p>
-          <p className="mt-5 mb-0 max-w-[58ch] text-lg md:text-[19px] leading-[1.6] text-fg2">I own the whole lifecycle: system architecture, API design and containerized deployment on AWS with Docker and CI/CD, with a record of 99.9% uptime and sub-100ms latency.</p>
+          <p className="mt-10 mb-0 max-w-[58ch] text-lg md:text-[19px] leading-[1.6] text-fg2">I'm an AI/GenAI engineer with two years of full-stack experience. I'm the lead developer of CareCaller, a voice AI app on the App Store and Google Play, and I built Bookmarked, a reading platform with a RAG assistant.</p>
+          <p className="mt-5 mb-0 max-w-[58ch] text-lg md:text-[19px] leading-[1.6] text-fg2">I work mostly in Python, Go, Next.js and Flutter, and I handle the AWS deployment and CI/CD myself.</p>
 
           <div className="mt-14 grid grid-cols-3 border-y border-line">
             {STATS.map(([n, l], i) => (
